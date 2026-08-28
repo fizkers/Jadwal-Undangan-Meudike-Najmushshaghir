@@ -11,24 +11,24 @@ const firebaseConfig = {
   measurementId: "G-MHGZDS40SM"
 };
 
-firebase.initializeApp(firebaseConfig);
-const messaging = firebase.messaging();
+try {
+  firebase.initializeApp(firebaseConfig);
+  const messaging = firebase.messaging();
+  messaging.onBackgroundMessage((payload) => {
+    const notificationTitle = payload.notification?.title || 'Jadwal Dzikir Najmushshaghir';
+    const notificationOptions = {
+      body: payload.notification?.body || 'Ada pembaruan jadwal dzikir.',
+      icon: './favicon balai najmushshaghir terbaru.png',
+      badge: './favicon balai najmushshaghir terbaru.png',
+      vibrate: [200, 100, 200, 100, 200],
+      tag: payload.data?.tag || 'fcm-notification',
+      data: payload.data
+    };
+    self.registration.showNotification(notificationTitle, notificationOptions);
+  });
+} catch (e) {}
 
-messaging.onBackgroundMessage((payload) => {
-  const notificationTitle = payload.notification?.title || 'Jadwal Dzikir Najmushshaghir';
-  const notificationOptions = {
-    body: payload.notification?.body || 'Ada pembaruan jadwal dzikir.',
-    icon: './favicon balai najmushshaghir terbaru.png',
-    badge: './favicon balai najmushshaghir terbaru.png',
-    vibrate: [200, 100, 200, 100, 200],
-    tag: payload.data?.tag || 'fcm-notification',
-    data: payload.data
-  };
-
-  self.registration.showNotification(notificationTitle, notificationOptions);
-});
-
-const CACHE_NAME = 'dzikir-najmushshaghir-v2';
+const CACHE_NAME = 'dzikir-najmushshaghir-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -37,15 +37,21 @@ const ASSETS_TO_CACHE = [
   'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/sweetalert2@11',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-  'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap'
+  'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap',
+  'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js',
+  'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js',
+  'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js',
+  'https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js'
 ];
-
-let notificationTimers = [];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
+      return Promise.allSettled(
+        ASSETS_TO_CACHE.map((url) => {
+          return cache.add(new Request(url, { cache: 'reload' })).catch(() => {});
+        })
+      );
     }).then(() => self.skipWaiting())
   );
 });
@@ -66,25 +72,38 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
         fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
             caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, networkResponse);
+              cache.put(event.request, networkResponse.clone());
             });
           }
         }).catch(() => {});
         return cachedResponse;
       }
-      return fetch(event.request).catch(() => {
-        return new Response('Offline content unavailable', { status: 503, statusText: 'Service Unavailable' });
+
+      return fetch(event.request).then((networkResponse) => {
+        if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
+        }
+        return networkResponse;
+      }).catch(() => {
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html') || caches.match('./');
+        }
       });
     })
   );
 });
+
+let notificationTimers = [];
 
 self.addEventListener('message', (event) => {
   if (!event.data) return;
