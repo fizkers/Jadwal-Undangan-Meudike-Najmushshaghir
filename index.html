@@ -99,7 +99,7 @@
                             <i class="fa-solid fa-bell text-lg"></i>
                             <span id="notifBadge" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] h-[18px] flex items-center justify-center leading-none border-2 border-islamic-900 shadow-md">0</span>
                         </button>
-                        <div id="notifMenu" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 z-50 overflow-hidden transform transition-all duration-200 opacity-0 scale-95 origin-top-right">
+                        <div id="notifMenu" class="hidden absolute -right-2 sm:right-0 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-96 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 z-50 overflow-hidden transform transition-all duration-200 opacity-0 scale-95 origin-top-right">
                             <div class="p-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-800/80">
                                 <div class="flex items-center gap-2">
                                     <i class="fa-solid fa-bell text-islamic-600 dark:text-islamic-400"></i>
@@ -236,7 +236,7 @@
             </div>
             
             <div id="adminActions" class="hidden flex flex-wrap gap-2 w-full md:w-auto justify-end">
-                <button onclick="openModal('broadcastModal')" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-medium transition flex items-center gap-2 shadow-md shadow-amber-600/30">
+                <button onclick="openBroadcastAddModal()" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-medium transition flex items-center gap-2 shadow-md shadow-amber-600/30">
                     <i class="fa-solid fa-bullhorn"></i> <span class="hidden sm:inline">Kirim Pengumuman</span>
                 </button>
                 <button onclick="document.getElementById('fileInput').click()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl text-sm font-medium transition flex items-center gap-2 text-gray-700 dark:text-gray-200">
@@ -309,13 +309,14 @@
         <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative mx-4">
             <button onclick="closeModal('broadcastModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark text-xl"></i></button>
             <div class="mb-4">
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2" id="broadcastModalTitle">
                     <i class="fa-solid fa-bullhorn text-amber-500"></i> Kirim Pengumuman Admin
                 </h3>
                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Pesan ini akan dikirimkan ke lonceng pemberitahuan santri/client.</p>
             </div>
             
             <form id="broadcastForm" class="space-y-4">
+                <input type="hidden" id="editNotifId">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Judul Pengumuman</label>
                     <input type="text" id="broadcastTitle" required placeholder="Contoh: Informasi Perubahan Tempat" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none transition text-sm">
@@ -328,7 +329,7 @@
                 <div class="pt-2 flex gap-3 justify-end">
                     <button type="button" onclick="closeModal('broadcastModal')" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition">Batal</button>
                     <button type="submit" id="sendBroadcastBtn" class="px-4 py-2 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-xl transition flex items-center gap-2 shadow-md">
-                        <i class="fa-solid fa-paper-plane"></i> Kirim Notifikasi
+                        <i class="fa-solid fa-paper-plane"></i> Simpan Notifikasi
                     </button>
                 </div>
             </form>
@@ -715,6 +716,17 @@
 
                 const timeFormatted = item.timestamp ? formatNotifTime(item.timestamp) : 'Baru saja';
 
+                const adminNotifControls = currentUser ? `
+                    <div class="flex items-center gap-1.5 ml-1 flex-shrink-0">
+                        <button onclick="editNotification('${item.id}')" class="p-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition text-xs" title="Edit Pengumuman">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="confirmDeleteNotif('${item.id}')" class="p-1 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 transition text-xs" title="Hapus Pengumuman">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                ` : '';
+
                 itemEl.innerHTML = `
                     <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-xs ${iconClass}">
                     </div>
@@ -725,7 +737,8 @@
                         </div>
                         <p class="text-xs text-gray-600 dark:text-gray-300 mt-0.5 leading-relaxed break-words">${item.message}</p>
                     </div>
-                    ${!isRead ? '<span class="w-2 h-2 rounded-full bg-red-500 flex-shrink-0 mt-1.5"></span>' : ''}
+                    ${adminNotifControls}
+                    ${!isRead && !currentUser ? '<span class="w-2 h-2 rounded-full bg-red-500 flex-shrink-0 mt-1.5"></span>' : ''}
                 `;
                 DOM.notifList.appendChild(itemEl);
             });
@@ -789,7 +802,55 @@
             
             if(modalId === 'addModal') DOM.scheduleForm.reset();
             if(modalId === 'loginModal') DOM.loginForm.reset();
-            if(modalId === 'broadcastModal') DOM.broadcastForm.reset();
+            if(modalId === 'broadcastModal') {
+                DOM.broadcastForm.reset();
+                document.getElementById('editNotifId').value = '';
+            }
+        };
+
+        window.openBroadcastAddModal = () => {
+            document.getElementById('broadcastModalTitle').innerHTML = '<i class="fa-solid fa-bullhorn text-amber-500"></i> Kirim Pengumuman Admin';
+            document.getElementById('editNotifId').value = '';
+            document.getElementById('broadcastTitle').value = '';
+            document.getElementById('broadcastMessage').value = '';
+            openModal('broadcastModal');
+        };
+
+        window.editNotification = (id) => {
+            const item = notificationsData.find(n => n.id === id);
+            if (!item) return;
+
+            document.getElementById('broadcastModalTitle').innerHTML = '<i class="fa-solid fa-pen text-amber-500"></i> Edit Pengumuman';
+            document.getElementById('editNotifId').value = item.id;
+            document.getElementById('broadcastTitle').value = item.title || '';
+            document.getElementById('broadcastMessage').value = item.message || '';
+            
+            openModal('broadcastModal');
+        };
+
+        window.confirmDeleteNotif = (id) => {
+            if (!currentUser) return;
+            Swal.fire({
+                title: 'Hapus Pengumuman?',
+                text: "Pengumuman yang dihapus tidak dapat dikembalikan.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Ya, Hapus!',
+                cancelButtonText: 'Batal',
+                background: document.documentElement.classList.contains('dark') ? '#1f2937' : '#ffffff',
+                color: document.documentElement.classList.contains('dark') ? '#f3f4f6' : '#111827',
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        await deleteDoc(doc(db, NOTIF_COLLECTION, id));
+                        showToast("Pengumuman berhasil dihapus");
+                    } catch (error) {
+                        showToast("Gagal menghapus pengumuman", "error");
+                    }
+                }
+            });
         };
 
         onAuthStateChanged(auth, (user) => {
@@ -808,6 +869,7 @@
                 DOM.authBtn.onclick = () => openModal('loginModal');
                 document.body.classList.remove('is-admin');
             }
+            renderNotifications();
             renderList();
         });
 
@@ -836,25 +898,35 @@
 
             const btn = document.getElementById('sendBroadcastBtn');
             const originalContent = btn.innerHTML;
-            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Mengirim...';
+            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Menyimpan...';
             btn.disabled = true;
 
             try {
+                const editId = document.getElementById('editNotifId').value;
                 const title = document.getElementById('broadcastTitle').value;
                 const message = document.getElementById('broadcastMessage').value;
 
-                await addDoc(collection(db, NOTIF_COLLECTION), {
-                    title: title,
-                    message: message,
-                    type: 'announcement',
-                    timestamp: serverTimestamp()
-                });
+                if (editId) {
+                    await updateDoc(doc(db, NOTIF_COLLECTION, editId), {
+                        title: title,
+                        message: message,
+                        updatedAt: serverTimestamp()
+                    });
+                    showToast("Pengumuman berhasil diperbarui");
+                } else {
+                    await addDoc(collection(db, NOTIF_COLLECTION), {
+                        title: title,
+                        message: message,
+                        type: 'announcement',
+                        timestamp: serverTimestamp()
+                    });
+                    showToast("Pengumuman berhasil dikirim ke seluruh client");
+                }
 
-                showToast("Pengumuman berhasil dikirim ke seluruh client");
                 closeModal('broadcastModal');
             } catch (error) {
                 console.error("Error broadcast:", error);
-                showToast("Gagal mengirim pengumuman", "error");
+                showToast("Gagal menyimpan pengumuman", "error");
             } finally {
                 btn.innerHTML = originalContent;
                 btn.disabled = false;
