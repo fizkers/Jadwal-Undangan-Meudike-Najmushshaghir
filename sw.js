@@ -28,7 +28,7 @@ messaging.onBackgroundMessage((payload) => {
   self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
-const CACHE_NAME = 'dzikir-najmushshaghir-v1';
+const CACHE_NAME = 'dzikir-najmushshaghir-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -36,7 +36,8 @@ const ASSETS_TO_CACHE = [
   './favicon balai najmushshaghir terbaru.png',
   'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/sweetalert2@11',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+  'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap'
 ];
 
 let notificationTimers = [];
@@ -78,7 +79,9 @@ self.addEventListener('fetch', (event) => {
         }).catch(() => {});
         return cachedResponse;
       }
-      return fetch(event.request);
+      return fetch(event.request).catch(() => {
+        return new Response('Offline content unavailable', { status: 503, statusText: 'Service Unavailable' });
+      });
     })
   );
 });
