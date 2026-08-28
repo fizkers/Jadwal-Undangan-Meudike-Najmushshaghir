@@ -15,7 +15,7 @@ firebase.initializeApp(firebaseConfig);
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const notificationTitle = payload.notification?.title || 'Jadwal Dzikir Najmushshaghir 🕌';
+  const notificationTitle = payload.notification?.title || 'Jadwal Dzikir Najmushshaghir';
   const notificationOptions = {
     body: payload.notification?.body || 'Ada pembaruan jadwal dzikir.',
     icon: './favicon balai najmushshaghir terbaru.png',
@@ -88,7 +88,7 @@ self.addEventListener('message', (event) => {
 
   if (event.data.type === 'NEW_SCHEDULE_ADDED') {
     const item = event.data.schedule || {};
-    self.registration.showNotification("Jadwal Baru Ditambahkan! 🕌", {
+    self.registration.showNotification("Jadwal Baru Ditambahkan!", {
       body: `Jadwal meudike baru di ${item.place || 'lokasi baru'} telah ditambahkan.`,
       icon: './favicon balai najmushshaghir terbaru.png',
       badge: './favicon balai najmushshaghir terbaru.png',
@@ -99,7 +99,7 @@ self.addEventListener('message', (event) => {
   }
 
   if (event.data.type === 'TEST_NOTIFICATION') {
-    self.registration.showNotification("Tes Notifikasi Dzikir 🕌", {
+    self.registration.showNotification("Tes Notifikasi Dzikir", {
       body: "Notifikasi pengingat jadwal dzikir berfungsi dengan baik.",
       icon: './favicon balai najmushshaghir terbaru.png',
       badge: './favicon balai najmushshaghir terbaru.png',
@@ -133,7 +133,7 @@ self.addEventListener('message', (event) => {
 
         if (delay > 0 && delay < 2147483647) {
           const timerId = setTimeout(() => {
-            self.registration.showNotification("Pengingat Jadwal Meudike 🕌", {
+            self.registration.showNotification("Pengingat Jadwal Meudike", {
               body: `Acara di ${item.place} akan dimulai ${reminder.text} lagi (${item.exactTime} WIB).`,
               icon: './favicon balai najmushshaghir terbaru.png',
               badge: './favicon balai najmushshaghir terbaru.png',
