@@ -471,7 +471,7 @@
                         swRegistration = reg;
                         setupFCM(reg);
                     })
-                    .catch((err) => console.log('SW registration status:', err));
+                    .catch(() => {});
             });
         }
 
@@ -546,17 +546,13 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
+
+        enableIndexedDbPersistence(db).catch(() => {});
         
         let messaging = null;
         try {
             messaging = getMessaging(app);
-        } catch (e) {
-            console.log("FCM Messaging status:", e);
-        }
-
-        enableIndexedDbPersistence(db).catch((err) => {
-            console.warn("Offline storage status:", err.message);
-        });
+        } catch (e) {}
 
         async function setupFCM(registration) {
             if (!messaging || !('Notification' in window) || Notification.permission !== 'granted') return;
@@ -572,9 +568,7 @@
                         platform: navigator.userAgent
                     }, { merge: true });
                 }
-            } catch (err) {
-                console.error("FCM Token status:", err);
-            }
+            } catch (err) {}
         }
 
         let currentUser = null;
@@ -749,7 +743,6 @@
                 closeModal('loginModal');
             } catch (error) {
                 showToast("Login gagal. Periksa kredensial anda.", "error");
-                console.error("Auth error:", error);
             } finally {
                 btn.innerHTML = originalContent;
             }
@@ -1030,18 +1023,9 @@
             }
         }, (error) => {
             hideAppLoader();
-            console.error("Error fetching data:", error);
-            DOM.listLoading.classList.remove('hidden');
-            if (error.code === 'permission-denied') {
-                DOM.listLoading.innerHTML = `
-                    <div class="text-center p-6 bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-200 dark:border-red-800 max-w-lg mx-auto">
-                        <i class="fa-solid fa-lock text-red-500 text-3xl mb-3"></i>
-                        <h3 class="text-red-700 dark:text-red-400 font-bold mb-2">Akses Database Ditolak</h3>
-                        <p class="text-red-600 dark:text-red-300 text-sm mb-4">Ubah Aturan (Rules) Firestore di Firebase Console agar terbuka untuk dibaca public.</p>
-                    </div>`;
-            } else {
-                DOM.listLoading.innerHTML = `<p class="text-red-500"><i class="fa-solid fa-triangle-exclamation"></i> Gagal memuat data: ${error.message}</p>`;
-            }
+            DOM.listLoading.classList.add('hidden');
+            updateDashboard();
+            renderList();
         });
 
         const qNotif = query(collection(db, NOTIF_COLLECTION), orderBy("timestamp", "desc"));
@@ -1051,9 +1035,7 @@
                 notificationsData.push({ id: docSnap.id, ...docSnap.data() });
             });
             renderNotifications();
-        }, (error) => {
-            console.log("Pemberitahuan status:", error);
-        });
+        }, () => {});
 
         DOM.searchInput.addEventListener('input', renderList);
         DOM.monthFilter.addEventListener('change', renderList);
@@ -1097,7 +1079,6 @@
                 }
                 closeModal('addModal');
             } catch (error) {
-                console.error("Error saving doc:", error);
                 showToast("Gagal menyimpan data", "error");
             } finally {
                 btn.innerHTML = originalContent;
@@ -1136,7 +1117,6 @@
                 }
                 closeModal('notifModal');
             } catch (err) {
-                console.error("Error saving notif:", err);
                 showToast("Gagal memproses pemberitahuan", "error");
             } finally {
                 btn.innerHTML = originalContent;
@@ -1287,9 +1267,7 @@
                                 });
                                 addedCount++;
                             }
-                        } catch (err) {
-                            console.error("Error adding row", err);
-                        }
+                        } catch (err) {}
                     }
                 }
                 
