@@ -93,7 +93,29 @@
                     <i class="fa-solid fa-mosque text-islamic-gold text-2xl"></i>
                     <h1 class="font-serif font-bold text-lg sm:text-xl tracking-wide">Balai Pengajian Najmushshaghir</h1>
                 </div>
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="relative" id="notifDropdownContainer">
+                        <button id="notifBellBtn" class="relative p-2 rounded-full hover:bg-white/10 transition text-white focus:outline-none" title="Pemberitahuan">
+                            <i class="fa-solid fa-bell text-lg"></i>
+                            <span id="notifBadge" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] h-[18px] flex items-center justify-center leading-none border-2 border-islamic-900 shadow-md">0</span>
+                        </button>
+                        <div id="notifMenu" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 z-50 overflow-hidden transform transition-all duration-200 opacity-0 scale-95 origin-top-right">
+                            <div class="p-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-800/80">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-bell text-islamic-600 dark:text-islamic-400"></i>
+                                    <h3 class="font-bold text-sm text-gray-800 dark:text-white">Pemberitahuan</h3>
+                                </div>
+                                <button id="markAllReadBtn" class="text-xs text-islamic-600 dark:text-islamic-400 hover:underline font-medium">Tandai Dibaca</button>
+                            </div>
+                            <div id="notifList" class="max-h-80 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700/60">
+                                <div class="p-6 text-center text-gray-400 text-xs">
+                                    <i class="fa-solid fa-circle-notch fa-spin text-lg mb-1 text-islamic-500"></i>
+                                    <p>Memuat notification...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <button id="themeToggle" class="p-2 rounded-full hover:bg-white/10 transition" title="Toggle Dark Mode">
                         <i class="fa-solid fa-moon text-lg" id="themeIcon"></i>
                     </button>
@@ -125,6 +147,28 @@
                     <i class="fa-solid fa-bell text-lg"></i>
                     <span>Aktifkan Pengingat Jadwal</span>
                 </button>
+            </div>
+        </div>
+
+        <div id="upcomingContainer" class="hidden bg-gradient-to-br from-islamic-900 via-islamic-800 to-islamic-900 text-white rounded-2xl p-6 shadow-xl mb-8 border border-islamic-700/50 relative overflow-hidden fade-in">
+            <div class="absolute -right-8 -bottom-8 text-white/5 text-9xl pointer-events-none">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-islamic-gold/20 text-islamic-gold flex items-center justify-center font-bold text-lg border border-islamic-gold/30">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-serif font-bold text-white tracking-wide">Jadwal Yang Akan Datang</h3>
+                        <p class="text-xs text-islamic-100">Undangan meudike terdekat berikutnya</p>
+                    </div>
+                </div>
+                <span id="upcomingBadge" class="bg-islamic-gold/20 text-islamic-gold text-xs font-semibold px-3 py-1 rounded-full border border-islamic-gold/30 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left"></i> <span id="upcomingCountdown">Mendatang</span>
+                </span>
+            </div>
+            <div id="upcomingContent" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
             </div>
         </div>
 
@@ -191,7 +235,10 @@
                 </select>
             </div>
             
-            <div id="adminActions" class="hidden flex gap-2 w-full md:w-auto justify-end">
+            <div id="adminActions" class="hidden flex flex-wrap gap-2 w-full md:w-auto justify-end">
+                <button onclick="openModal('broadcastModal')" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-medium transition flex items-center gap-2 shadow-md shadow-amber-600/30">
+                    <i class="fa-solid fa-bullhorn"></i> <span class="hidden sm:inline">Kirim Pengumuman</span>
+                </button>
                 <button onclick="document.getElementById('fileInput').click()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl text-sm font-medium transition flex items-center gap-2 text-gray-700 dark:text-gray-200">
                     <i class="fa-solid fa-file-import"></i> <span class="hidden sm:inline">Import</span>
                 </button>
@@ -254,6 +301,36 @@
                 <button type="submit" id="submitLoginBtn" class="w-full py-2.5 bg-islamic-600 hover:bg-islamic-700 text-white rounded-xl font-bold transition flex items-center justify-center gap-2">
                     <span>Masuk</span>
                 </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="broadcastModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative mx-4">
+            <button onclick="closeModal('broadcastModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <div class="mb-4">
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bullhorn text-amber-500"></i> Kirim Pengumuman Admin
+                </h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Pesan ini akan dikirimkan ke lonceng pemberitahuan santri/client.</p>
+            </div>
+            
+            <form id="broadcastForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Judul Pengumuman</label>
+                    <input type="text" id="broadcastTitle" required placeholder="Contoh: Informasi Perubahan Tempat" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none transition text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Pesan / Pengumuman</label>
+                    <textarea id="broadcastMessage" rows="3" required placeholder="Tuliskan detail informasi..." class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none transition text-sm resize-none"></textarea>
+                </div>
+                
+                <div class="pt-2 flex gap-3 justify-end">
+                    <button type="button" onclick="closeModal('broadcastModal')" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition">Batal</button>
+                    <button type="submit" id="sendBroadcastBtn" class="px-4 py-2 text-sm font-medium text-white bg-amber-600 hover:bg-amber-700 rounded-xl transition flex items-center gap-2 shadow-md">
+                        <i class="fa-solid fa-paper-plane"></i> Kirim Notifikasi
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -364,7 +441,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp, enableIndexedDbPersistence, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, limit, serverTimestamp, enableIndexedDbPersistence, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
 
         let deferredPrompt = null;
@@ -501,8 +578,10 @@
 
         let currentUser = null;
         let schedulesData = [];
+        let notificationsData = [];
         let isInitialLoad = true;
         const COLLECTION_NAME = "jadwal_2026";
+        const NOTIF_COLLECTION = "pemberitahuan_2026";
 
         const DOM = {
             scheduleList: document.getElementById('scheduleList'),
@@ -519,10 +598,20 @@
             authBtn: document.getElementById('authBtn'),
             authBtnText: document.getElementById('authBtnText'),
             loginForm: document.getElementById('loginForm'),
+            broadcastForm: document.getElementById('broadcastForm'),
             scheduleForm: document.getElementById('scheduleForm'),
             fileInput: document.getElementById('fileInput'),
             themeToggle: document.getElementById('themeToggle'),
-            themeIcon: document.getElementById('themeIcon')
+            themeIcon: document.getElementById('themeIcon'),
+            notifBellBtn: document.getElementById('notifBellBtn'),
+            notifBadge: document.getElementById('notifBadge'),
+            notifMenu: document.getElementById('notifMenu'),
+            notifList: document.getElementById('notifList'),
+            markAllReadBtn: document.getElementById('markAllReadBtn'),
+            upcomingContainer: document.getElementById('upcomingContainer'),
+            upcomingContent: document.getElementById('upcomingContent'),
+            upcomingBadge: document.getElementById('upcomingBadge'),
+            upcomingCountdown: document.getElementById('upcomingCountdown')
         };
 
         const initTheme = () => {
@@ -544,6 +633,115 @@
             updateThemeIcon();
         });
         initTheme();
+
+        let isNotifMenuOpen = false;
+        DOM.notifBellBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isNotifMenuOpen = !isNotifMenuOpen;
+            if (isNotifMenuOpen) {
+                DOM.notifMenu.classList.remove('hidden');
+                setTimeout(() => {
+                    DOM.notifMenu.classList.remove('opacity-0', 'scale-95');
+                }, 10);
+                markNotificationsAsRead();
+            } else {
+                closeNotifMenu();
+            }
+        });
+
+        const closeNotifMenu = () => {
+            isNotifMenuOpen = false;
+            DOM.notifMenu.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                DOM.notifMenu.classList.add('hidden');
+            }, 200);
+        };
+
+        document.addEventListener('click', (e) => {
+            if (isNotifMenuOpen && !DOM.notifMenu.contains(e.target) && !DOM.notifBellBtn.contains(e.target)) {
+                closeNotifMenu();
+            }
+        });
+
+        const getReadNotifIds = () => {
+            try {
+                return JSON.parse(localStorage.getItem('readNotifIds') || '[]');
+            } catch (e) {
+                return [];
+            }
+        };
+
+        const markNotificationsAsRead = () => {
+            const allIds = notificationsData.map(n => n.id);
+            localStorage.setItem('readNotifIds', JSON.stringify(allIds));
+            renderNotifications();
+        };
+
+        DOM.markAllReadBtn.addEventListener('click', () => {
+            markNotificationsAsRead();
+            showToast("Semua pemberitahuan ditandai sudah dibaca");
+        });
+
+        const renderNotifications = () => {
+            const readIds = getReadNotifIds();
+            const unreadCount = notificationsData.filter(n => !readIds.includes(n.id)).length;
+
+            if (unreadCount > 0) {
+                DOM.notifBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+                DOM.notifBadge.classList.remove('hidden');
+            } else {
+                DOM.notifBadge.classList.add('hidden');
+            }
+
+            if (notificationsData.length === 0) {
+                DOM.notifList.innerHTML = `
+                    <div class="p-8 text-center text-gray-400">
+                        <i class="fa-regular fa-bell-slash text-2xl mb-2 text-gray-300 dark:text-gray-600"></i>
+                        <p class="text-xs">Belum ada pemberitahuan.</p>
+                    </div>`;
+                return;
+            }
+
+            DOM.notifList.innerHTML = '';
+            notificationsData.forEach((item) => {
+                const isRead = readIds.includes(item.id);
+                const itemEl = document.createElement('div');
+                itemEl.className = `p-3.5 transition hover:bg-gray-50 dark:hover:bg-gray-700/50 flex gap-3 items-start ${!isRead ? 'bg-amber-50/60 dark:bg-amber-900/10' : ''}`;
+
+                let iconClass = 'fa-solid fa-bullhorn text-amber-500 bg-amber-100 dark:bg-amber-900/40';
+                if (item.type === 'schedule_added') {
+                    iconClass = 'fa-solid fa-calendar-plus text-islamic-600 bg-islamic-100 dark:bg-islamic-900/40';
+                }
+
+                const timeFormatted = item.timestamp ? formatNotifTime(item.timestamp) : 'Baru saja';
+
+                itemEl.innerHTML = `
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-xs ${iconClass}">
+                    </div>
+                    <div class="flex-grow min-w-0">
+                        <div class="flex justify-between items-baseline gap-2">
+                            <h4 class="text-xs font-bold text-gray-900 dark:text-white truncate">${item.title}</h4>
+                            <span class="text-[10px] text-gray-400 flex-shrink-0">${timeFormatted}</span>
+                        </div>
+                        <p class="text-xs text-gray-600 dark:text-gray-300 mt-0.5 leading-relaxed break-words">${item.message}</p>
+                    </div>
+                    ${!isRead ? '<span class="w-2 h-2 rounded-full bg-red-500 flex-shrink-0 mt-1.5"></span>' : ''}
+                `;
+                DOM.notifList.appendChild(itemEl);
+            });
+        };
+
+        const formatNotifTime = (timestamp) => {
+            if (!timestamp || !timestamp.toDate) return 'Baru saja';
+            const date = timestamp.toDate();
+            const now = new Date();
+            const diffSec = Math.floor((now - date) / 1000);
+
+            if (diffSec < 60) return 'Baru saja';
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)} mnt lalu`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} jam lalu`;
+            return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+        };
 
         window.showToast = (message, type = 'success') => {
             const container = document.getElementById('toastContainer');
@@ -591,6 +789,7 @@
             
             if(modalId === 'addModal') DOM.scheduleForm.reset();
             if(modalId === 'loginModal') DOM.loginForm.reset();
+            if(modalId === 'broadcastModal') DOM.broadcastForm.reset();
         };
 
         onAuthStateChanged(auth, (user) => {
@@ -631,6 +830,37 @@
             }
         });
 
+        DOM.broadcastForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return showToast("Akses ditolak", "error");
+
+            const btn = document.getElementById('sendBroadcastBtn');
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Mengirim...';
+            btn.disabled = true;
+
+            try {
+                const title = document.getElementById('broadcastTitle').value;
+                const message = document.getElementById('broadcastMessage').value;
+
+                await addDoc(collection(db, NOTIF_COLLECTION), {
+                    title: title,
+                    message: message,
+                    type: 'announcement',
+                    timestamp: serverTimestamp()
+                });
+
+                showToast("Pengumuman berhasil dikirim ke seluruh client");
+                closeModal('broadcastModal');
+            } catch (error) {
+                console.error("Error broadcast:", error);
+                showToast("Gagal mengirim pengumuman", "error");
+            } finally {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }
+        });
+
         const handleLogout = async () => {
             try {
                 await signOut(auth);
@@ -645,6 +875,88 @@
             return new Date(dateString).toLocaleDateString('id-ID', options);
         };
 
+        const getIndonesianDayName = (dateString) => {
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const date = new Date(dateString);
+            return days[date.getDay()];
+        };
+
+        const updateUpcomingSchedule = () => {
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+
+            const upcomingList = schedulesData.filter(item => {
+                if (item.isCompleted) return false;
+                return item.date >= todayStr;
+            }).sort((a, b) => {
+                if (a.date === b.date) {
+                    return (a.exactTime || '00:00').localeCompare(b.exactTime || '00:00');
+                }
+                return a.date.localeCompare(b.date);
+            });
+
+            if (upcomingList.length === 0) {
+                DOM.upcomingContainer.classList.add('hidden');
+                return;
+            }
+
+            const item = upcomingList[0];
+            const dayName = getIndonesianDayName(item.date);
+            const dateObj = new Date(item.date);
+            const formattedFullDate = dateObj.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            const targetDate = new Date(`${item.date}T${item.exactTime || '00:00'}:00`);
+            const diffDays = Math.ceil((targetDate - now) / (1000 * 60 * 60 * 24));
+
+            let statusText = 'Mendatang';
+            if (item.date === todayStr) {
+                statusText = 'Hari Ini';
+            } else if (diffDays === 1) {
+                statusText = 'Besok';
+            } else if (diffDays > 1) {
+                statusText = `${diffDays} Hari Lagi`;
+            }
+            DOM.upcomingCountdown.textContent = statusText;
+
+            DOM.upcomingContent.innerHTML = `
+                <div class="flex items-center gap-3 bg-white/10 dark:bg-black/20 p-3.5 rounded-xl border border-white/10">
+                    <div class="w-10 h-10 rounded-lg bg-islamic-gold/20 text-islamic-gold flex items-center justify-center flex-shrink-0 text-lg">
+                        <i class="fa-solid fa-calendar-day"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-islamic-100 uppercase tracking-wider font-medium">Hari & Tanggal</p>
+                        <p class="font-bold text-sm sm:text-base text-white">${dayName}, ${formattedFullDate}</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 bg-white/10 dark:bg-black/20 p-3.5 rounded-xl border border-white/10">
+                    <div class="w-10 h-10 rounded-lg bg-islamic-gold/20 text-islamic-gold flex items-center justify-center flex-shrink-0 text-lg">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-islamic-100 uppercase tracking-wider font-medium">Lokasi / Tempat</p>
+                        <p class="font-bold text-sm sm:text-base text-white truncate max-w-[200px] sm:max-w-none">${item.place}</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 bg-white/10 dark:bg-black/20 p-3.5 rounded-xl border border-white/10">
+                    <div class="w-10 h-10 rounded-lg bg-islamic-gold/20 text-islamic-gold flex items-center justify-center flex-shrink-0 text-lg">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-islamic-100 uppercase tracking-wider font-medium">Waktu Acara</p>
+                        <p class="font-bold text-sm sm:text-base text-white">${item.timeDetails} ${item.exactTime ? `(${item.exactTime} WIB)` : ''}</p>
+                    </div>
+                </div>
+            `;
+
+            DOM.upcomingContainer.classList.remove('hidden');
+        };
+
         const updateDashboard = () => {
             const total = schedulesData.length;
             const completed = schedulesData.filter(s => s.isCompleted).length;
@@ -657,6 +969,8 @@
             
             DOM.progressBar.style.width = `${percentage}%`;
             DOM.progressText.textContent = `${percentage}%`;
+
+            updateUpcomingSchedule();
         };
 
         const renderList = () => {
@@ -729,6 +1043,27 @@
             }
         };
 
+        const notifQuery = query(collection(db, NOTIF_COLLECTION), orderBy("timestamp", "desc"), limit(20));
+        onSnapshot(notifQuery, (snapshot) => {
+            notificationsData = [];
+            snapshot.forEach((doc) => {
+                notificationsData.push({ id: doc.id, ...doc.data() });
+            });
+            renderNotifications();
+        }, (err) => {
+            if (err.code === 'permission-denied') {
+                console.warn("Izin Firestore untuk 'pemberitahuan_2026' dibatasi.");
+                DOM.notifList.innerHTML = `
+                    <div class="p-6 text-center text-gray-400 text-xs">
+                        <i class="fa-solid fa-lock text-amber-500 text-lg mb-1"></i>
+                        <p class="font-medium text-gray-600 dark:text-gray-300">Akses Pemberitahuan Ditolak</p>
+                        <p class="mt-1 text-[11px]">Buka akses Firestore Rules untuk koleksi pemberitahuan.</p>
+                    </div>`;
+            } else {
+                console.error("Error fetching notifications:", err);
+            }
+        });
+
         const q = query(collection(db, COLLECTION_NAME), orderBy("date", "asc"));
         
         onSnapshot(q, (snapshot) => {
@@ -794,9 +1129,12 @@
             btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Menyimpan...';
             btn.disabled = true;
 
+            const dateValue = document.getElementById('inputDate').value;
+            const placeValue = document.getElementById('inputPlace').value;
+
             const data = {
-                date: document.getElementById('inputDate').value,
-                place: document.getElementById('inputPlace').value,
+                date: dateValue,
+                place: placeValue,
                 timeDetails: document.getElementById('inputTime').value,
                 exactTime: document.getElementById('inputExactTime').value || '',
                 order: parseInt(document.getElementById('inputOrder').value) || 0,
@@ -810,6 +1148,18 @@
                     showToast("Jadwal berhasil diperbarui");
                 } else {
                     await addDoc(collection(db, COLLECTION_NAME), data);
+                    
+                    try {
+                        await addDoc(collection(db, NOTIF_COLLECTION), {
+                            title: "Jadwal Undangan Baru",
+                            message: `Jadwal meudike baru di ${placeValue} pada tanggal ${formatIDDate(dateValue)} telah ditambahkan.`,
+                            type: "schedule_added",
+                            timestamp: serverTimestamp()
+                        });
+                    } catch (e) {
+                        console.error("Gagal menambahkan notifikasi otomatis:", e);
+                    }
+
                     showToast("Jadwal baru ditambahkan");
                 }
                 closeModal('addModal');
