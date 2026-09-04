@@ -48,6 +48,11 @@
     </script>
     
     <style>
+        * {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -69,12 +74,32 @@
             animation: spin 1s linear infinite;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            width: 100%;
+        }
+        .marquee-content {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marquee 25s linear infinite;
+            will-change: transform;
+        }
+        .marquee-container:hover .marquee-content {
+            animation-play-state: paused;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
     </style>
 </head>
 
 <body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300 font-sans antialiased min-h-screen flex flex-col">
 
-    <div id="appLoader" class="fixed inset-0 bg-islamic-900 z-[100] flex flex-col items-center justify-center transition-opacity duration-500">
+    <div id="appLoader" class="fixed inset-0 bg-islamic-900 z-[100] flex flex-col items-center justify-center transition-opacity duration-300">
         <div class="text-center flex flex-col items-center px-4">
             <img src="favicon balai najmushshaghir terbaru.png" alt="Logo Balai Najmushshaghir" class="w-24 h-24 mb-4 rounded-full border-2 border-islamic-gold shadow-xl animate-pulse">
             <h1 class="font-serif text-2xl font-bold text-white tracking-wide mb-1">Najmushshaghir</h1>
@@ -134,6 +159,29 @@
             </div>
         </div>
     </nav>
+
+    <div class="bg-islamic-800 text-white border-b border-islamic-700/60 text-xs py-2 px-4 shadow-inner">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2 bg-islamic-900/60 px-3 py-1 rounded-lg border border-islamic-700/50 flex-shrink-0 w-full sm:w-auto justify-center sm:justify-start">
+                <i class="fa-regular fa-clock text-islamic-gold"></i>
+                <span id="realtimeClock" class="font-mono font-semibold text-islamic-100 tracking-wide">Memuat waktu...</span>
+            </div>
+            
+            <div class="flex items-center gap-2 w-full overflow-hidden bg-islamic-900/40 px-3 py-1 rounded-lg border border-islamic-700/40">
+                <span class="bg-islamic-gold text-islamic-900 text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1 flex-shrink-0">
+                    <i class="fa-solid fa-bullhorn text-[10px]"></i> INFO
+                </span>
+                <div class="marquee-container flex-grow text-islamic-100 font-medium">
+                    <div id="runningTextDisplay" class="marquee-content">
+                        Selamat datang di Sistem Informasi Jadwal Undangan Meudike Balai Pengajian Najmushshaghir Tahun 2026.
+                    </div>
+                </div>
+                <button id="btnEditRunningText" onclick="openRunningTextModal()" class="hidden text-islamic-gold hover:text-white p-1 rounded transition flex-shrink-0" title="Edit Running Text">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
         <div class="text-center mb-10 fade-in">
@@ -410,34 +458,31 @@
     </div>
 
     <div id="iosModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <!-- ... existing modal content ... -->
+    </div>
+
+    <div id="runningTextModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
         <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative mx-4">
-            <button onclick="closeModal('iosModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark text-xl"></i></button>
-            <div class="text-center mb-6">
-                <div class="w-12 h-12 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-800 dark:text-white text-xl">
-                    <i class="fa-brands fa-apple"></i>
+            <button onclick="closeModal('runningTextModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <div class="text-center mb-4">
+                <div class="w-12 h-12 bg-islamic-100 dark:bg-islamic-900/50 rounded-full flex items-center justify-center mx-auto mb-2 text-islamic-600 dark:text-islamic-400 text-xl">
+                    <i class="fa-solid fa-bullhorn"></i>
                 </div>
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Cara Install di iPhone / iPad</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Ikuti langkah mudah ini menggunakan browser Safari:</p>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Edit Running Text</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Teks running ini akan tampil di bagian atas untuk seluruh pengunjung.</p>
             </div>
-            <ol class="space-y-4 text-sm text-gray-700 dark:text-gray-300">
-                <li class="flex items-start gap-3">
-                    <span class="flex-shrink-0 w-6 h-6 rounded-full bg-islamic-100 dark:bg-islamic-900 text-islamic-700 dark:text-islamic-300 flex items-center justify-center font-bold text-xs">1</span>
-                    <span>Buka website ini di browser <strong>Safari</strong>.</span>
-                </li>
-                <li class="flex items-start gap-3">
-                    <span class="flex-shrink-0 w-6 h-6 rounded-full bg-islamic-100 dark:bg-islamic-900 text-islamic-700 dark:text-islamic-300 flex items-center justify-center font-bold text-xs">2</span>
-                    <span>Tekan tombol <strong>Share (Bagikan)</strong> <i class="fa-solid fa-share-from-square text-blue-500"></i> di bagian bawah layar.</span>
-                </li>
-                <li class="flex items-start gap-3">
-                    <span class="flex-shrink-0 w-6 h-6 rounded-full bg-islamic-100 dark:bg-islamic-900 text-islamic-700 dark:text-islamic-300 flex items-center justify-center font-bold text-xs">3</span>
-                    <span>Gulir ke bawah lalu pilih opsi <strong>Add to Home Screen (Tambah ke Layar Utama)</strong> <i class="fa-regular fa-square-plus text-gray-600 dark:text-gray-300"></i>.</span>
-                </li>
-                <li class="flex items-start gap-3">
-                    <span class="flex-shrink-0 w-6 h-6 rounded-full bg-islamic-100 dark:bg-islamic-900 text-islamic-700 dark:text-islamic-300 flex items-center justify-center font-bold text-xs">4</span>
-                    <span>Tekan tombol <strong>Add (Tambah)</strong> di sudut kanan atas.</span>
-                </li>
-            </ol>
-            <button onclick="closeModal('iosModal')" class="w-full mt-6 py-2.5 bg-islamic-600 hover:bg-islamic-700 text-white rounded-xl font-bold transition">Saya Mengerti</button>
+            <form id="runningTextForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Pesan Running Text</label>
+                    <textarea id="inputRunningText" required rows="3" placeholder="Tuliskan teks informasi berjalan..." class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none transition text-sm"></textarea>
+                </div>
+                <div class="pt-2 flex gap-3 justify-end">
+                    <button type="button" onclick="closeModal('runningTextModal')" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition">Batal</button>
+                    <button type="submit" id="saveRunningTextBtn" class="px-4 py-2 text-sm font-medium text-white bg-islamic-600 hover:bg-islamic-700 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk text-xs"></i> Simpan Text
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -457,12 +502,39 @@
             if (appLoader) {
                 appLoader.classList.add('opacity-0', 'pointer-events-none');
                 setTimeout(() => {
-                    if (appLoader.parentNode) {
+                    if (appLoader && appLoader.parentNode) {
                         appLoader.parentNode.removeChild(appLoader);
                     }
-                }, 500);
+                }, 300);
             }
         };
+
+        const initRealtimeClock = () => {
+            const clockEl = document.getElementById('realtimeClock');
+            if (!clockEl) return;
+            
+            const updateClock = () => {
+                const now = new Date();
+                const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                
+                const dayName = days[now.getDay()];
+                const day = now.getDate();
+                const monthName = months[now.getMonth()];
+                const year = now.getFullYear();
+                
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                
+                clockEl.textContent = `${dayName}, ${day} ${monthName} ${year} | ${hours}:${minutes}:${seconds} WIB`;
+            };
+            
+            updateClock();
+            setInterval(updateClock, 1000);
+        };
+
+        setTimeout(hideAppLoader, 350);
 
         const isStandalone = () => {
             return (window.matchMedia('(display-mode: standalone)').matches) || (window.navigator.standalone === true);
@@ -485,6 +557,7 @@
         });
 
         document.addEventListener('DOMContentLoaded', () => {
+            initRealtimeClock();
             const btnIos = document.getElementById('btnInstallIos');
             const btnAndroid = document.getElementById('btnInstallAndroid');
             const btnNotif = document.getElementById('btnEnableNotifications');
@@ -551,6 +624,8 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
         
+        const RUNNING_TEXT_DOC = doc(db, "settings_2026", "running_text");
+
         let messaging = null;
         try {
             messaging = getMessaging(app);
@@ -716,6 +791,7 @@
             if(modalId === 'addModal') DOM.scheduleForm.reset();
             if(modalId === 'loginModal') DOM.loginForm.reset();
             if(modalId === 'notifModal') DOM.notifForm.reset();
+            if(modalId === 'runningTextModal') document.getElementById('runningTextForm')?.reset();
         };
 
         onAuthStateChanged(auth, (user) => {
@@ -723,6 +799,7 @@
             if (user) {
                 DOM.adminActions.classList.remove('hidden');
                 DOM.btnAdminNotif.classList.remove('hidden');
+                document.getElementById('btnEditRunningText')?.classList.remove('hidden');
                 DOM.authBtnText.textContent = "Logout Admin";
                 DOM.authBtn.querySelector('i').className = "fa-solid fa-sign-out-alt";
                 DOM.authBtn.onclick = handleLogout;
@@ -731,6 +808,7 @@
             } else {
                 DOM.adminActions.classList.add('hidden');
                 DOM.btnAdminNotif.classList.add('hidden');
+                document.getElementById('btnEditRunningText')?.classList.add('hidden');
                 DOM.authBtnText.textContent = "Admin Login";
                 DOM.authBtn.querySelector('i').className = "fa-solid fa-user-shield";
                 DOM.authBtn.onclick = () => openModal('loginModal');
@@ -739,6 +817,56 @@
             renderList();
             renderNotifications();
         });
+
+        onSnapshot(RUNNING_TEXT_DOC, (docSnap) => {
+            if (docSnap.exists() && docSnap.data().text) {
+                const text = docSnap.data().text;
+                const runningTextDisplay = document.getElementById('runningTextDisplay');
+                if (runningTextDisplay) {
+                    runningTextDisplay.textContent = text;
+                }
+            }
+        }, (err) => {
+            console.log("Running text status:", err);
+        });
+
+        window.openRunningTextModal = () => {
+            const currentText = document.getElementById('runningTextDisplay')?.textContent.trim() || '';
+            document.getElementById('inputRunningText').value = currentText;
+            openModal('runningTextModal');
+        };
+
+        const runningTextForm = document.getElementById('runningTextForm');
+        if (runningTextForm) {
+            runningTextForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!currentUser) return showToast("Akses ditolak", "error");
+
+                const btn = document.getElementById('saveRunningTextBtn');
+                const originalContent = btn.innerHTML;
+                btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Memproses...';
+                btn.disabled = true;
+
+                const newText = document.getElementById('inputRunningText').value.trim();
+
+                try {
+                    await setDoc(RUNNING_TEXT_DOC, {
+                        text: newText,
+                        updatedBy: currentUser.email,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                    
+                    showToast("Running text berhasil diperbarui");
+                    closeModal('runningTextModal');
+                } catch (err) {
+                    console.error("Error saving running text:", err);
+                    showToast("Gagal memperbarui running text", "error");
+                } finally {
+                    btn.innerHTML = originalContent;
+                    btn.disabled = false;
+                }
+            });
+        }
 
         DOM.loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
