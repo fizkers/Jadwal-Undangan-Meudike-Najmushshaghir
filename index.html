@@ -2,7 +2,7 @@
 <html lang="id" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Jadwal Dzikir Najmushshaghir 2026</title>
     
     <link rel="manifest" href="manifest.json">
@@ -49,8 +49,13 @@
     
     <style>
         * {
-            touch-action: manipulation;
+            touch-action: pan-x pan-y;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            touch-action: pan-x pan-y;
+            -webkit-text-size-adjust: 100%;
         }
 
         ::-webkit-scrollbar { width: 8px; }
@@ -576,6 +581,14 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             initRealtimeClock();
+
+            document.addEventListener('gesturestart', (e) => e.preventDefault());
+            document.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
             const btnIos = document.getElementById('btnInstallIos');
             const btnAndroid = document.getElementById('btnInstallAndroid');
             const btnNotif = document.getElementById('btnEnableNotifications');
