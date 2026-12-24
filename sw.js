@@ -140,7 +140,7 @@ self.addEventListener('message', (event) => {
     schedules.forEach((item) => {
       if (item.isCompleted || !item.date || !item.exactTime) return;
 
-      const eventDateTimeStr = `${item.date}T${item.exactTime}:00`;
+      const eventDateTimeStr = `${item.date}T${item.exactTime}:00+07:00`;
       const eventTime = new Date(eventDateTimeStr).getTime();
       
       if (isNaN(eventTime)) return;
