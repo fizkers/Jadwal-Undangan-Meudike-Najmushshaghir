@@ -104,9 +104,10 @@
 
 <body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300 font-sans antialiased min-h-screen flex flex-col">
 
+    <!-- App Loader -->
     <div id="appLoader" class="fixed inset-0 bg-islamic-900 z-[100] flex flex-col items-center justify-center transition-opacity duration-300">
         <div class="text-center flex flex-col items-center px-4">
-            <img src="favicon balai najmushshaghir terbaru.png" alt="Logo Balai Najmushshaghir" class="w-24 h-24 mb-4 rounded-full border-2 border-islamic-gold shadow-xl animate-pulse">
+            <img src="favicon balai najmushshaghir terbaru.png" onerror="this.src='https://placehold.co/96x96/14532d/d4af37?text=BN'" alt="Logo Balai Najmushshaghir" class="w-24 h-24 mb-4 rounded-full border-2 border-islamic-gold shadow-xl animate-pulse object-cover">
             <h1 class="font-serif text-2xl font-bold text-white tracking-wide mb-1">Najmushshaghir</h1>
             <p class="text-islamic-100 text-xs tracking-wider mb-6">Jadwal Undangan Meudike 2026</p>
             <div class="flex items-center gap-1.5">
@@ -117,14 +118,15 @@
         </div>
     </div>
 
+    <!-- Navbar -->
     <nav class="bg-islamic-900 text-white shadow-lg sticky top-0 z-40 transition-colors duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-mosque text-islamic-gold text-2xl"></i>
-                    <h1 class="font-serif font-bold text-lg sm:text-xl tracking-wide">Balai Pengajian Najmushshaghir</h1>
+                <div class="flex items-center gap-3 min-w-0">
+                    <i class="fa-solid fa-mosque text-islamic-gold text-2xl flex-shrink-0"></i>
+                    <h1 class="font-serif font-bold text-base sm:text-xl tracking-wide truncate">Balai Pengajian Najmushshaghir</h1>
                 </div>
-                <div class="flex items-center gap-2 sm:gap-4">
+                <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                     <div class="relative" id="notifBellContainer">
                         <button id="notifBellBtn" class="p-2 rounded-full hover:bg-white/10 transition relative flex items-center justify-center" title="Pemberitahuan">
                             <i class="fa-solid fa-bell text-lg"></i>
@@ -157,6 +159,9 @@
                     <button id="themeToggle" class="p-2 rounded-full hover:bg-white/10 transition" title="Toggle Dark Mode">
                         <i class="fa-solid fa-moon text-lg" id="themeIcon"></i>
                     </button>
+                    <button id="btnAdminMenu" onclick="openModal('adminAccessModal')" class="hidden flex items-center gap-2 bg-amber-600 hover:bg-amber-700 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition border border-amber-400/40 shadow-sm" title="Menu Kontrol Akses Admin">
+                        <i class="fa-solid fa-sliders"></i> <span class="hidden sm:inline">Menu Admin</span>
+                    </button>
                     <button id="authBtn" class="flex items-center gap-2 bg-islamic-700 hover:bg-islamic-800 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition border border-islamic-500/30">
                         <i class="fa-solid fa-user-shield"></i> <span id="authBtnText">Admin Login</span>
                     </button>
@@ -165,6 +170,27 @@
         </div>
     </nav>
 
+    <!-- Maintenance / Access Blocked Overlay (Untuk Tamu saat Admin mematikan akses) -->
+    <div id="accessBlockedOverlay" class="hidden fixed inset-0 bg-islamic-900/95 backdrop-blur-md z-[90] flex flex-col items-center justify-center p-6 text-center text-white">
+        <div class="bg-white/10 border border-white/20 rounded-3xl p-8 max-w-md w-full shadow-2xl">
+            <div class="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl border border-amber-400/30">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h2 class="font-serif text-2xl font-bold mb-2">Akses Ditutup Sementara</h2>
+            <p id="blockedReasonText" class="text-sm text-islamic-100 mb-4 leading-relaxed">
+                Sistem sedang dalam pemeliharaan atau dinonaktifkan sementara oleh Admin. Silakan kembali beberapa saat lagi.
+            </p>
+            <div id="blockedCountdownWrap" class="hidden bg-black/30 rounded-xl px-4 py-2.5 mb-5 border border-white/10">
+                <p class="text-[11px] uppercase tracking-wider text-islamic-gold font-semibold mb-0.5">Estimasi Dibuka Kembali</p>
+                <p id="blockedCountdownText" class="font-mono text-lg font-bold text-white">--:--:--</p>
+            </div>
+            <button onclick="openModal('loginModal')" class="w-full py-2.5 bg-islamic-600 hover:bg-islamic-700 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 border border-islamic-500/40">
+                <i class="fa-solid fa-user-shield"></i> Login Admin
+            </button>
+        </div>
+    </div>
+
+    <!-- Subheader Jam Realtime & Running Text -->
     <div class="bg-islamic-800 text-white border-b border-islamic-700/60 text-xs py-2 px-4 shadow-inner">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <div class="flex items-center gap-2 bg-islamic-900/60 px-3 py-1 rounded-lg border border-islamic-700/50 flex-shrink-0 w-full sm:w-auto justify-center sm:justify-start">
@@ -188,6 +214,7 @@
         </div>
     </div>
 
+    <!-- Main Content -->
     <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
         <div class="text-center mb-10 fade-in">
             <h2 class="text-3xl sm:text-4xl font-serif font-bold text-islamic-900 dark:text-islamic-50 mb-2">Jadwal Undangan Meudike Najmushshaghir 2026</h2>
@@ -211,6 +238,7 @@
             </div>
         </div>
 
+        <!-- Upcoming Schedule Card -->
         <div class="bg-gradient-to-r from-islamic-900 via-islamic-800 to-islamic-900 rounded-2xl p-6 shadow-lg mb-8 text-white relative overflow-hidden fade-in border border-islamic-700/50">
             <div class="absolute -right-6 -bottom-6 opacity-10 pointer-events-none">
                 <i class="fa-solid fa-mosque text-9xl text-islamic-gold"></i>
@@ -234,6 +262,7 @@
             </div>
         </div>
 
+        <!-- Stats Dashboard -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 fade-in">
             <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between">
                 <div>
@@ -264,6 +293,7 @@
             </div>
         </div>
 
+        <!-- Progress Bar -->
         <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 mb-8 fade-in">
             <div class="flex justify-between text-sm mb-2 font-medium">
                 <span class="text-gray-600 dark:text-gray-300">Progress Kehadiran Tahun Ini</span>
@@ -274,6 +304,7 @@
             </div>
         </div>
 
+        <!-- Controls & Admin Actions -->
         <div class="flex flex-col md:flex-row gap-4 justify-between items-center mb-6 fade-in">
             <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
                 <div class="relative w-full sm:w-64">
@@ -317,6 +348,7 @@
             </div>
         </div>
 
+        <!-- Schedule List -->
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden fade-in">
             <div id="listLoading" class="p-12 flex flex-col items-center justify-center text-gray-400">
                 <i class="fa-solid fa-circle-notch fa-spin text-3xl mb-3 text-islamic-500"></i>
@@ -328,11 +360,11 @@
                 <p>Tidak ada jadwal ditemukan.</p>
             </div>
 
-            <ul id="scheduleList" class="divide-y divide-gray-100 dark:divide-gray-700 hidden">
-            </ul>
+            <ul id="scheduleList" class="divide-y divide-gray-100 dark:divide-gray-700 hidden"></ul>
         </div>
     </main>
 
+    <!-- Footer -->
     <footer class="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 mt-auto transition-colors">
         <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
             <p>&copy; 2026 Grup Dzikir Najmushshaghir.</p>
@@ -342,6 +374,7 @@
         </div>
     </footer>
 
+    <!-- Login Modal -->
     <div id="loginModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
         <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-sm p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative mx-4">
             <button onclick="closeModal('loginModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -368,6 +401,7 @@
         </div>
     </div>
 
+    <!-- Add/Edit Schedule Modal -->
     <div id="addModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
         <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative mx-4 max-h-[90vh] overflow-y-auto">
             <button onclick="closeModal('addModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -405,13 +439,13 @@
                             <i class="fa-solid fa-bolt text-amber-500 text-xs"></i> Tombol Cepat Jam WIB:
                         </p>
                         <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="setQuickTime('07:30')" class="px-2.5 py-1 text-xs bg-gray-100 dark:bg-gray-700 hover:bg-islamic-600 hover:text-white dark:hover:bg-islamic-600 rounded-lg transition font-semibold text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600">07:30 WIB</button>
                             <button type="button" onclick="setQuickTime('08:00')" class="px-2.5 py-1 text-xs bg-gray-100 dark:bg-gray-700 hover:bg-islamic-600 hover:text-white dark:hover:bg-islamic-600 rounded-lg transition font-semibold text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600">08:00 WIB</button>
                             <button type="button" onclick="setQuickTime('09:00')" class="px-2.5 py-1 text-xs bg-gray-100 dark:bg-gray-700 hover:bg-islamic-600 hover:text-white dark:hover:bg-islamic-600 rounded-lg transition font-semibold text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600">09:00 WIB</button>
                             <button type="button" onclick="setQuickTime('14:00')" class="px-2.5 py-1 text-xs bg-gray-100 dark:bg-gray-700 hover:bg-islamic-600 hover:text-white dark:hover:bg-islamic-600 rounded-lg transition font-semibold text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600">14:00 WIB</button>
                             <button type="button" onclick="setQuickTime('16:30')" class="px-2.5 py-1 text-xs bg-gray-100 dark:bg-gray-700 hover:bg-islamic-600 hover:text-white dark:hover:bg-islamic-600 rounded-lg transition font-semibold text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600">16:30 WIB</button>
                             <button type="button" onclick="setQuickTime('20:00')" class="px-2.5 py-1 text-xs bg-gray-100 dark:bg-gray-700 hover:bg-islamic-600 hover:text-white dark:hover:bg-islamic-600 rounded-lg transition font-semibold text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600">20:00 WIB</button>
                             <button type="button" onclick="setQuickTime('21:00')" class="px-2.5 py-1 text-xs bg-gray-100 dark:bg-gray-700 hover:bg-islamic-600 hover:text-white dark:hover:bg-islamic-600 rounded-lg transition font-semibold text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600">21:00 WIB</button>
-                            <button type="button" onclick="setQuickTime('22:00')" class="px-2.5 py-1 text-xs bg-gray-100 dark:bg-gray-700 hover:bg-islamic-600 hover:text-white dark:hover:bg-islamic-600 rounded-lg transition font-semibold text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600">22:00 WIB</button>
                         </div>
                     </div>
 
@@ -420,7 +454,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nomor Urut (Posisi)</label>
                     <input type="number" id="inputOrder" value="0" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none transition text-sm">
-                    <p class="text-xs text-gray-400 mt-1">Angka lebih kecil akan muncul lebih atas.</p>
+                    <p class="text-xs text-gray-400 mt-1">Digunakan jika tanggal dan jam acara sama persis.</p>
                 </div>
                 <div class="flex items-center gap-2 mt-2">
                     <input type="checkbox" id="inputStatus" class="w-4 h-4 text-islamic-600 rounded border-gray-300 focus:ring-islamic-500 accent-islamic-600">
@@ -437,6 +471,7 @@
         </div>
     </div>
 
+    <!-- Notification Modal -->
     <div id="notifModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
         <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative mx-4">
             <button onclick="closeModal('notifModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -462,6 +497,7 @@
         </div>
     </div>
 
+    <!-- iOS Install Modal -->
     <div id="iosModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
         <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative mx-4">
             <button onclick="closeModal('iosModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -484,6 +520,7 @@
         </div>
     </div>
 
+    <!-- Running Text Modal -->
     <div id="runningTextModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
         <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative mx-4">
             <button onclick="closeModal('runningTextModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -506,6 +543,66 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Admin Navigation & Access Control Modal -->
+    <div id="adminAccessModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative mx-4 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('adminAccessModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <div class="flex items-center gap-3 mb-5 pb-3 border-b border-gray-100 dark:border-gray-700">
+                <div class="w-10 h-10 bg-amber-100 dark:bg-amber-900/40 rounded-xl flex items-center justify-center text-amber-600 dark:text-amber-400 text-lg">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white">Menu Navigasi Admin</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Kontrol akses pengunjung & keamanan SHA-256</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-bold text-gray-800 dark:text-white">Matikan / Blokir Akses</p>
+                        <p id="adminAccessStatusBadge" class="text-xs font-semibold text-islamic-600 dark:text-islamic-400 mt-0.5">Aktif (Terbuka untuk Tamu)</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="toggleBlockAccess" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+                    </label>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Mode Blokir / Durasi</label>
+                    <select id="blockDurationSelect" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm">
+                        <option value="manual">Manual (Sampai diaktifkan kembali oleh Admin)</option>
+                        <option value="15m">15 Menit</option>
+                        <option value="30m">30 Menit</option>
+                        <option value="1h">1 Jam</option>
+                        <option value="3h">3 Jam</option>
+                        <option value="6h">6 Jam</option>
+                        <option value="12h">12 Jam</option>
+                        <option value="24h">24 Jam (1 Hari)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Pesan untuk Pengunjung</label>
+                    <textarea id="blockReasonInput" rows="2" placeholder="Contoh: Website sedang pemeliharaan jadwal oleh pengurus..." class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm"></textarea>
+                </div>
+
+                <div class="p-3 rounded-xl bg-islamic-50 dark:bg-islamic-900/20 border border-islamic-200 dark:border-islamic-800/50 text-[11px] text-islamic-800 dark:text-islamic-300 flex items-start gap-2">
+                    <i class="fa-solid fa-lock mt-0.5 text-islamic-600"></i>
+                    <span>Identitas admin & metadata sensitif disamarkan otomatis menggunakan hash <strong>SHA-256</strong> sebelum disimpan ke database.</span>
+                </div>
+
+                <div class="pt-2 flex gap-2 justify-end">
+                    <button type="button" onclick="closeModal('adminAccessModal')" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition">Tutup</button>
+                    <button type="button" id="saveAccessControlBtn" onclick="saveAccessControl()" class="px-4 py-2 text-sm font-medium text-white bg-islamic-600 hover:bg-islamic-700 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-xs"></i> Terapkan Pengaturan
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -608,7 +705,7 @@
                     } else {
                         Swal.fire({
                             title: 'Install Aplikasi',
-                            text: 'Sistem auto-install belum siap atau browser Anda tidak mendukungnya secara otomatis. Silakan install manual via menu browser Chrome (titik tiga ⋮) -> "Tambah ke Layar Utama" / "Install aplikasi".',
+                            text: 'Sistem auto-install belum siap atau browser Anda tidak mendukungnya secara otomatis. Silakan install manual via menu browser Chrome (titik tiga) -> "Tambah ke Layar Utama" / "Install aplikasi".',
                             icon: 'info',
                             confirmButtonColor: '#16a34a',
                             background: document.documentElement.classList.contains('dark') ? '#1f2937' : '#ffffff',
@@ -656,6 +753,54 @@
         const auth = getAuth(app);
         
         const RUNNING_TEXT_DOC = doc(db, "settings_2026", "running_text");
+        const ACCESS_CONTROL_DOC = doc(db, "settings_2026", "access_control");
+
+        // Utility SHA-256 untuk menyamarkan informasi sensitif
+        async function hashSHA256(text) {
+            if (!text) return '';
+            try {
+                const msgBuffer = new TextEncoder().encode(String(text));
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            } catch (e) {
+                return 'sha256_unavailable';
+            }
+        }
+
+        // Helper pengurutan presisi: Tanggal -> Jam WIB -> Kata waktu (Pagi/Siang/Sore/Malam) -> Nomor Urut
+        function getTimeMinutes(item) {
+            if (item.exactTime && /^\d{1,2}:\d{2}/.test(item.exactTime.trim())) {
+                const [h, m] = item.exactTime.trim().split(':').map(Number);
+                if (!isNaN(h) && !isNaN(m)) return h * 60 + m;
+            }
+            const detail = (item.timeDetails || '').toLowerCase();
+            const match = detail.match(/(\d{1,2})[:.](\d{2})/);
+            if (match) {
+                const h = parseInt(match[1], 10);
+                const m = parseInt(match[2], 10);
+                if (h >= 0 && h <= 23 && m >= 0 && m <= 59) return h * 60 + m;
+            }
+            if (detail.includes('subuh') || detail.includes('pagi')) return 480;   // ~08:00
+            if (detail.includes('dzuhur') || detail.includes('siang')) return 810; // ~13:30
+            if (detail.includes('ashar') || detail.includes('sore')) return 990;   // ~16:30
+            if (detail.includes('maghrib')) return 1110;                           // ~18:30
+            if (detail.includes('isya') || detail.includes('malam')) return 1200;  // ~20:00
+            return 1439;
+        }
+
+        function compareSchedules(a, b) {
+            const dateA = a.date || '9999-12-31';
+            const dateB = b.date || '9999-12-31';
+            if (dateA !== dateB) return dateA.localeCompare(dateB);
+
+            const timeDiff = getTimeMinutes(a) - getTimeMinutes(b);
+            if (timeDiff !== 0) return timeDiff;
+
+            const orderA = Number(a.order) || 0;
+            const orderB = Number(b.order) || 0;
+            return orderA - orderB;
+        }
 
         let messaging = null;
         try {
@@ -676,10 +821,12 @@
                     vapidKey: "BEWdRMyyhfp2AMHcUoi9JQsupvSJUSTQ9oYi9Awrv7CzWH5IW5VBOHuxlwcQf-Ai-EQCBQL15sCbveEAyp2JjsA"
                 });
                 if (token) {
+                    const tokenHash = await hashSHA256(token);
+                    const platformHash = await hashSHA256(navigator.userAgent);
                     await setDoc(doc(db, "fcm_tokens", token), {
-                        token: token,
+                        tokenHash: tokenHash,
                         updatedAt: serverTimestamp(),
-                        platform: navigator.userAgent
+                        platformHash: platformHash
                     }, { merge: true });
                 }
             } catch (err) {
@@ -692,6 +839,8 @@
         let notificationsData = [];
         let readNotifIds = JSON.parse(localStorage.getItem('readNotifIds') || '[]');
         let isInitialLoad = true;
+        let accessControlState = { isBlocked: false, mode: 'manual', blockedUntil: null, reason: '' };
+        let blockedTimerInterval = null;
         
         const COLLECTION_NAME = "jadwal_2026";
         const NOTIF_COLLECTION = "pemberitahuan_2026";
@@ -807,6 +956,7 @@
 
         window.openModal = (modalId) => {
             const modal = document.getElementById(modalId);
+            if (!modal) return;
             modal.classList.remove('hidden');
             void modal.offsetWidth;
             modal.classList.remove('opacity-0');
@@ -815,14 +965,19 @@
 
         window.closeModal = (modalId) => {
             const modal = document.getElementById(modalId);
+            if (!modal) return;
             modal.classList.add('opacity-0');
             modal.querySelector('div').classList.add('scale-95');
             setTimeout(() => modal.classList.add('hidden'), 300);
             
-            if(modalId === 'addModal') DOM.scheduleForm.reset();
-            if(modalId === 'loginModal') DOM.loginForm.reset();
-            if(modalId === 'notifModal') DOM.notifForm.reset();
-            if(modalId === 'runningTextModal') document.getElementById('runningTextForm')?.reset();
+            if (modalId === 'addModal') {
+                document.getElementById('modalTitle').textContent = "Tambah Jadwal Baru";
+                document.getElementById('editId').value = "";
+                DOM.scheduleForm.reset();
+            }
+            if (modalId === 'loginModal') DOM.loginForm.reset();
+            if (modalId === 'notifModal') DOM.notifForm.reset();
+            if (modalId === 'runningTextModal') document.getElementById('runningTextForm')?.reset();
         };
 
         onAuthStateChanged(auth, (user) => {
@@ -831,6 +986,7 @@
                 DOM.adminActions.classList.remove('hidden');
                 DOM.btnAdminNotif.classList.remove('hidden');
                 document.getElementById('btnEditRunningText')?.classList.remove('hidden');
+                document.getElementById('btnAdminMenu')?.classList.remove('hidden');
                 DOM.authBtnText.textContent = "Logout Admin";
                 DOM.authBtn.querySelector('i').className = "fa-solid fa-sign-out-alt";
                 DOM.authBtn.onclick = handleLogout;
@@ -840,14 +996,135 @@
                 DOM.adminActions.classList.add('hidden');
                 DOM.btnAdminNotif.classList.add('hidden');
                 document.getElementById('btnEditRunningText')?.classList.add('hidden');
+                document.getElementById('btnAdminMenu')?.classList.add('hidden');
                 DOM.authBtnText.textContent = "Admin Login";
                 DOM.authBtn.querySelector('i').className = "fa-solid fa-user-shield";
                 DOM.authBtn.onclick = () => openModal('loginModal');
                 document.body.classList.remove('is-admin');
             }
+            applyAccessControlUI();
             renderList();
             renderNotifications();
         });
+
+        // Listener Real-time Kontrol Akses (Maintenance Mode)
+        onSnapshot(ACCESS_CONTROL_DOC, (docSnap) => {
+            if (docSnap.exists()) {
+                accessControlState = { ...accessControlState, ...docSnap.data() };
+            } else {
+                accessControlState = { isBlocked: false, mode: 'manual', blockedUntil: null, reason: '' };
+            }
+            applyAccessControlUI();
+        }, (err) => {
+            console.log("Access control status:", err);
+        });
+
+        function applyAccessControlUI() {
+            const overlay = document.getElementById('accessBlockedOverlay');
+            const reasonText = document.getElementById('blockedReasonText');
+            const countdownWrap = document.getElementById('blockedCountdownWrap');
+            const countdownText = document.getElementById('blockedCountdownText');
+            const toggle = document.getElementById('toggleBlockAccess');
+            const statusBadge = document.getElementById('adminAccessStatusBadge');
+            const reasonInput = document.getElementById('blockReasonInput');
+            const durationSelect = document.getElementById('blockDurationSelect');
+
+            if (blockedTimerInterval) {
+                clearInterval(blockedTimerInterval);
+                blockedTimerInterval = null;
+            }
+
+            const now = Date.now();
+            const isExpired = accessControlState.blockedUntil && now >= accessControlState.blockedUntil;
+            const activeBlock = Boolean(accessControlState.isBlocked) && !isExpired;
+
+            if (toggle) toggle.checked = activeBlock;
+            if (reasonInput && !reasonInput.matches(':focus')) reasonInput.value = accessControlState.reason || '';
+            if (durationSelect && accessControlState.mode) durationSelect.value = accessControlState.mode;
+            if (statusBadge) {
+                statusBadge.textContent = activeBlock ? 'Diblokir (Hanya Admin)' : 'Aktif (Terbuka untuk Tamu)';
+                statusBadge.className = activeBlock
+                    ? 'text-xs font-semibold text-red-600 dark:text-red-400 mt-0.5'
+                    : 'text-xs font-semibold text-islamic-600 dark:text-islamic-400 mt-0.5';
+            }
+
+            if (currentUser || !activeBlock) {
+                overlay?.classList.add('hidden');
+                return;
+            }
+
+            if (reasonText) {
+                reasonText.textContent = accessControlState.reason || 'Sistem sedang dalam pemeliharaan atau dinonaktifkan sementara oleh Admin. Silakan kembali beberapa saat lagi.';
+            }
+            overlay?.classList.remove('hidden');
+
+            if (accessControlState.blockedUntil && countdownWrap && countdownText) {
+                countdownWrap.classList.remove('hidden');
+                const tick = () => {
+                    const diff = accessControlState.blockedUntil - Date.now();
+                    if (diff <= 0) {
+                        clearInterval(blockedTimerInterval);
+                        blockedTimerInterval = null;
+                        overlay?.classList.add('hidden');
+                        return;
+                    }
+                    const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+                    const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                    const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+                    countdownText.textContent = `${hrs}:${mins}:${secs}`;
+                };
+                tick();
+                blockedTimerInterval = setInterval(tick, 1000);
+            } else {
+                countdownWrap?.classList.add('hidden');
+            }
+        }
+
+        window.saveAccessControl = async () => {
+            if (!currentUser) return showToast("Akses ditolak", "error");
+            const btn = document.getElementById('saveAccessControlBtn');
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4"></div> Menyimpan...';
+            btn.disabled = true;
+
+            const isBlocked = document.getElementById('toggleBlockAccess').checked;
+            const mode = document.getElementById('blockDurationSelect').value;
+            const reason = document.getElementById('blockReasonInput').value.trim();
+
+            let blockedUntil = null;
+            if (isBlocked && mode !== 'manual') {
+                const durationMap = {
+                    '15m': 15 * 60 * 1000,
+                    '30m': 30 * 60 * 1000,
+                    '1h': 60 * 60 * 1000,
+                    '3h': 3 * 60 * 60 * 1000,
+                    '6h': 6 * 60 * 60 * 1000,
+                    '12h': 12 * 60 * 60 * 1000,
+                    '24h': 24 * 60 * 60 * 1000
+                };
+                blockedUntil = Date.now() + (durationMap[mode] || 0);
+            }
+
+            try {
+                const adminHash = await hashSHA256(currentUser.email || currentUser.uid);
+                await setDoc(ACCESS_CONTROL_DOC, {
+                    isBlocked,
+                    mode,
+                    blockedUntil,
+                    reason,
+                    updatedByHash: adminHash,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                showToast(isBlocked ? "Akses pengunjung berhasil diblokir" : "Akses pengunjung telah diaktifkan kembali");
+                closeModal('adminAccessModal');
+            } catch (err) {
+                console.error("Error saving access control:", err);
+                showToast("Gagal menyimpan pengaturan akses", "error");
+            } finally {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }
+        };
 
         onSnapshot(RUNNING_TEXT_DOC, (docSnap) => {
             if (docSnap.exists() && docSnap.data().text) {
@@ -881,9 +1158,10 @@
                 const newText = document.getElementById('inputRunningText').value.trim();
 
                 try {
+                    const adminHash = await hashSHA256(currentUser.email || currentUser.uid);
                     await setDoc(RUNNING_TEXT_DOC, {
                         text: newText,
-                        updatedBy: currentUser.email,
+                        updatedByHash: adminHash,
                         updatedAt: serverTimestamp()
                     }, { merge: true });
                     
@@ -906,12 +1184,18 @@
             btn.innerHTML = '<div class="spinner border-t-white w-5 h-5 mx-auto"></div>';
             
             try {
-                const email = document.getElementById('loginEmail').value;
+                const email = document.getElementById('loginEmail').value.trim();
                 const password = document.getElementById('loginPassword').value;
                 await signInWithEmailAndPassword(auth, email, password);
                 closeModal('loginModal');
             } catch (error) {
-                showToast("Login gagal. Periksa kredensial anda.", "error");
+                if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+                    showToast("Email atau password salah. Pastikan akun sudah terdaftar di Firebase Console.", "error");
+                } else if (error.code === 'auth/too-many-requests') {
+                    showToast("Terlalu banyak percobaan login. Silakan tunggu beberapa saat.", "error");
+                } else {
+                    showToast("Login gagal. Periksa kredensial anda.", "error");
+                }
                 console.error("Auth error:", error);
             } finally {
                 btn.innerHTML = originalContent;
@@ -955,12 +1239,7 @@
 
             const upcomingList = schedulesData
                 .filter(item => !item.isCompleted && item.date >= todayStr)
-                .sort((a, b) => {
-                    if (a.date !== b.date) {
-                        return a.date.localeCompare(b.date);
-                    }
-                    return (a.exactTime || '23:59').localeCompare(b.exactTime || '23:59');
-                });
+                .sort(compareSchedules);
 
             if (upcomingList.length === 0) {
                 DOM.upcomingScheduleContainer.innerHTML = `
@@ -1088,15 +1367,15 @@
             const searchTerm = DOM.searchInput.value.toLowerCase();
             const monthFilter = DOM.monthFilter.value;
             
-            let filtered = [...schedulesData].sort((a, b) => {
-                return new Date(a.date) - new Date(b.date);
-            }).filter(item => {
-                const matchSearch = item.place.toLowerCase().includes(searchTerm) || 
-                                    item.timeDetails.toLowerCase().includes(searchTerm);
-                const itemMonth = item.date.split('-')[1];
-                const matchMonth = monthFilter === 'all' || itemMonth === monthFilter;
-                return matchSearch && matchMonth;
-            });
+            let filtered = [...schedulesData]
+                .sort(compareSchedules)
+                .filter(item => {
+                    const matchSearch = (item.place || '').toLowerCase().includes(searchTerm) || 
+                                        (item.timeDetails || '').toLowerCase().includes(searchTerm);
+                    const itemMonth = (item.date || '').split('-')[1];
+                    const matchMonth = monthFilter === 'all' || itemMonth === monthFilter;
+                    return matchSearch && matchMonth;
+                });
 
             DOM.scheduleList.innerHTML = '';
 
@@ -1175,8 +1454,8 @@
             }
 
             schedulesData = [];
-            snapshot.forEach((doc) => {
-                schedulesData.push({ id: doc.id, ...doc.data() });
+            snapshot.forEach((docSnap) => {
+                schedulesData.push({ id: docSnap.id, ...docSnap.data() });
             });
             
             isInitialLoad = false;
@@ -1231,16 +1510,22 @@
             btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Menyimpan...';
             btn.disabled = true;
 
-            const place = document.getElementById('inputPlace').value;
-            const timeDetails = document.getElementById('inputTime').value;
+            const place = document.getElementById('inputPlace').value.trim();
+            const timeDetails = document.getElementById('inputTime').value.trim();
+            const dateVal = document.getElementById('inputDate').value;
+            const exactTimeVal = document.getElementById('inputExactTime').value || '';
+            const adminHash = await hashSHA256(currentUser.email || currentUser.uid);
+            const integrityHash = await hashSHA256(`${dateVal}|${place}|${timeDetails}|${exactTimeVal}`);
 
             const data = {
-                date: document.getElementById('inputDate').value,
+                date: dateVal,
                 place: place,
                 timeDetails: timeDetails,
-                exactTime: document.getElementById('inputExactTime').value || '',
+                exactTime: exactTimeVal,
                 order: parseInt(document.getElementById('inputOrder').value) || 0,
                 isCompleted: document.getElementById('inputStatus').checked,
+                updatedByHash: adminHash,
+                integrityHash: integrityHash,
                 timestamp: serverTimestamp()
             };
 
@@ -1279,8 +1564,8 @@
             btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Memproses...';
             btn.disabled = true;
 
-            const title = document.getElementById('inputNotifTitle').value;
-            const message = document.getElementById('inputNotifMessage').value;
+            const title = document.getElementById('inputNotifTitle').value.trim();
+            const message = document.getElementById('inputNotifMessage').value.trim();
 
             try {
                 if (notifId) {
@@ -1399,14 +1684,17 @@
             if (!currentUser) return showToast("Akses ditolak", "error");
             if (schedulesData.length === 0) return showToast("Tidak ada jadwal untuk disalin", "error");
 
-            const sortedData = [...schedulesData].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const sortedData = [...schedulesData].sort(compareSchedules);
 
-            let text = "*JADWAL MEUDIKE NAJMUSHSHAGHIR*\n";
+            let text = "*JADWAL MEUDIKE NAJMUSHSHAGHIR 2026*\n\n";
             sortedData.forEach((item, idx) => {
                 const parts = item.date ? item.date.split('-') : [];
                 const formattedDate = parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : item.date;
-                const check = item.isCompleted ? '✅' : '';
-                text += `${idx + 1}.) ${formattedDate} *${item.place}* _(${item.timeDetails})_${check}\n`;
+                const cleanPlace = (item.place || '').replace(/\*/g, '').trim();
+                const cleanTime = (item.timeDetails || '').replace(/_/g, '').trim();
+                const exactTimePart = item.exactTime ? ` - ${item.exactTime.trim()} WIB` : '';
+                const check = item.isCompleted ? ' ✅' : '';
+                text += `${idx + 1}.) ${formattedDate} *${cleanPlace}* _(${cleanTime}${exactTimePart})_${check}\n`;
             });
 
             let copied = false;
@@ -1484,13 +1772,13 @@
                     const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
                     if (cols && cols.length >= 3) {
                         try {
-                            const dateStr = cols[0].replace(/"/g, '');
-                            const placeStr = cols[1].replace(/"/g, '');
-                            const timeStr = cols[2].replace(/"/g, '');
-                            const exactTimeStr = cols[3] ? cols[3].replace(/"/g, '') : '';
-                            const statusStr = cols[4] ? cols[4].replace(/"/g, '').toLowerCase() : 'belum';
+                            const dateStr = cols[0].replace(/"/g, '').trim();
+                            const placeStr = cols[1].replace(/"/g, '').trim();
+                            const timeStr = cols[2].replace(/"/g, '').trim();
+                            const exactTimeStr = cols[3] ? cols[3].replace(/"/g, '').trim() : '';
+                            const statusStr = cols[4] ? cols[4].replace(/"/g, '').trim().toLowerCase() : 'belum';
                             
-                            if(dateStr.length === 10 && placeStr) {
+                            if (dateStr.length === 10 && placeStr) {
                                 await addDoc(collection(db, COLLECTION_NAME), {
                                     date: dateStr,
                                     place: placeStr,
