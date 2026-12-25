@@ -104,7 +104,7 @@
         <div class="text-center flex flex-col items-center px-4">
             <img src="./favicon balai najmushshaghir terbaru.png" onerror="this.src='https://placehold.co/96x96/14532d/d4af37?text=BN'" alt="Logo Balai Najmushshaghir" class="w-24 h-24 mb-4 rounded-full border-2 border-islamic-gold shadow-xl animate-pulse object-cover">
             <h1 class="font-serif text-2xl font-bold text-white tracking-wide mb-1">Najmushshaghir</h1>
-            <p class="text-islamic-100 text-xs tracking-wider mb-6">Jadwal Undangan Meudike 2026</p>
+            <p id="loaderYearSubtitle" class="text-islamic-100 text-xs tracking-wider mb-6">Jadwal Undangan Meudike 2026</p>
             <div class="flex items-center gap-1.5">
                 <div class="w-2.5 h-2.5 bg-islamic-gold rounded-full animate-bounce" style="animation-delay: 0s"></div>
                 <div class="w-2.5 h-2.5 bg-islamic-gold rounded-full animate-bounce" style="animation-delay: 0.15s"></div>
@@ -212,7 +212,7 @@
     <!-- Main Content -->
     <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
         <div class="text-center mb-10 fade-in">
-            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-islamic-900 dark:text-islamic-50 mb-2">Jadwal Undangan Meudike Najmushshaghir 2026</h2>
+            <h2 id="mainScheduleTitle" class="text-3xl sm:text-4xl font-serif font-bold text-islamic-900 dark:text-islamic-50 mb-2">Jadwal Undangan Meudike Najmushshaghir 2026</h2>
             <p class="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">Sistem informasi manajemen kehadiran meudike. Semoga Allah SWT memudahkan setiap langkah dalam perjalanan.</p>
             
             <div class="mt-6 flex flex-wrap justify-center gap-3" id="installButtonsContainer">
@@ -364,7 +364,7 @@
                 <i class="fa-solid fa-trophy"></i>
             </div>
             <h3 class="font-serif text-xl sm:text-2xl font-bold mb-1">Alhamdulillah, Semua Jadwal Telah Terpenuhi!</h3>
-            <p class="text-xs sm:text-sm text-islamic-100/90 max-w-xl mx-auto mb-5">
+            <p id="completedDownloadDesc" class="text-xs sm:text-sm text-islamic-100/90 max-w-xl mx-auto mb-5">
                 Seluruh undangan dzikir tahun 2026 telah selesai dilaksanakan. Anda dapat mengunduh rekap jadwal lengkap dalam bentuk gambar atau memberikan ulasan kepuasan.
             </p>
             <div class="flex flex-wrap items-center justify-center gap-3">
@@ -384,7 +384,7 @@
     <!-- Footer -->
     <footer class="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 mt-auto transition-colors">
         <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-            <p>&copy; 2026 Grup Dzikir Najmushshaghir.</p>
+            <p id="footerCopyright">&copy; 2026 Grup Dzikir Najmushshaghir.</p>
             <p class="flex items-center gap-2">
                 Dikembangkan dengan <i class="fa-solid fa-heart text-red-500"></i> oleh <span class="font-medium text-islamic-700 dark:text-islamic-400">Muhammad Hafiz</span>
             </p>
@@ -573,7 +573,7 @@
                 </div>
                 <div>
                     <h3 class="text-lg font-bold text-gray-900 dark:text-white">Menu Navigasi Admin</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Kontrol akses pengunjung & keamanan SHA-256</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Kontrol akses pengunjung, tahun & keamanan SHA-256</p>
                 </div>
             </div>
 
@@ -613,6 +613,27 @@
                     <span>Identitas admin & metadata sensitif disamarkan otomatis menggunakan hash <strong>SHA-256</strong> sebelum disimpan ke database.</span>
                 </div>
 
+                <div class="pt-3 border-t border-gray-100 dark:border-gray-700">
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                        <i class="fa-solid fa-calendar-check text-islamic-600 mr-1"></i> Tahun Judul Besar (Jangka Panjang)
+                    </label>
+                    <div class="flex gap-2">
+                        <select id="adminYearSelect" class="flex-grow px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm font-semibold">
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
+                            <option value="2028">2028</option>
+                            <option value="2029">2029</option>
+                            <option value="2030">2030</option>
+                            <option value="custom">Pilih / Input Manual...</option>
+                        </select>
+                        <input type="number" id="adminYearCustomInput" min="2020" max="2099" placeholder="2031" class="hidden w-28 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm font-mono">
+                        <button type="button" id="saveYearConfigBtn" onclick="saveScheduleYear()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-islamic-700 hover:bg-islamic-800 rounded-xl transition flex items-center gap-1.5 flex-shrink-0">
+                            <i class="fa-solid fa-check"></i> Simpan Tahun
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-gray-400 mt-1">Berlaku real-time untuk judul utama, unduhan, dan footer seluruh pengunjung.</p>
+                </div>
+
                 <div class="pt-2 flex gap-2 justify-end">
                     <button type="button" onclick="closeModal('adminAccessModal')" class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition">Tutup</button>
                     <button type="button" id="saveAccessControlBtn" onclick="saveAccessControl()" class="px-4 py-2 text-sm font-medium text-white bg-islamic-600 hover:bg-islamic-700 rounded-xl transition flex items-center gap-2">
@@ -645,7 +666,7 @@
             </div>
             <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">Seberapa Puas dengan Web Ini?</h3>
             <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-5">
-                Alhamdulillah seluruh jadwal 2026 telah terpenuhi. Berikan penilaian Anda untuk membantu kami terus meningkatkan layanan.
+                Alhamdulillah seluruh jadwal telah terpenuhi. Berikan penilaian Anda untuk membantu kami terus meningkatkan layanan.
             </p>
             <div id="starRatingContainer" class="flex items-center justify-center gap-2 mb-2">
                 <button type="button" data-star="1" class="star-btn text-3xl text-gray-300 dark:text-gray-600 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
@@ -811,6 +832,7 @@
         
         const RUNNING_TEXT_DOC = doc(db, "settings_2026", "running_text");
         const ACCESS_CONTROL_DOC = doc(db, "settings_2026", "access_control");
+        const YEAR_CONFIG_DOC = doc(db, "settings_2026", "year_config");
 
         async function hashSHA256(text) {
             if (!text) return '';
@@ -878,7 +900,8 @@
                 if (token) {
                     const tokenHash = await hashSHA256(token);
                     const platformHash = await hashSHA256(navigator.userAgent);
-                    await setDoc(doc(db, "fcm_tokens", token), {
+                    await setDoc(doc(db, "fcm_tokens", tokenHash), {
+                        token: token,
                         tokenHash: tokenHash,
                         updatedAt: serverTimestamp(),
                         platformHash: platformHash
@@ -896,6 +919,7 @@
         let isInitialLoad = true;
         let accessControlState = { isBlocked: false, mode: 'manual', blockedUntil: null, reason: '' };
         let blockedTimerInterval = null;
+        let activeScheduleYear = '2026';
 
         const DOM = {
             scheduleList: document.getElementById('scheduleList'),
@@ -938,6 +962,90 @@
             4: 'Puas',
             5: 'Puas Banget!'
         };
+
+        function applyScheduleYearUI(yearVal) {
+            const cleaned = String(yearVal || '2026').replace(/\D/g, '').slice(0, 4) || '2026';
+            activeScheduleYear = cleaned;
+
+            document.title = `Jadwal Dzikir Najmushshaghir ${cleaned}`;
+            const mainTitle = document.getElementById('mainScheduleTitle');
+            if (mainTitle) mainTitle.textContent = `Jadwal Undangan Meudike Najmushshaghir ${cleaned}`;
+            const loaderSub = document.getElementById('loaderYearSubtitle');
+            if (loaderSub) loaderSub.textContent = `Jadwal Undangan Meudike ${cleaned}`;
+            const completedDesc = document.getElementById('completedDownloadDesc');
+            if (completedDesc) completedDesc.textContent = `Seluruh undangan dzikir tahun ${cleaned} telah selesai dilaksanakan. Anda dapat mengunduh rekap jadwal lengkap dalam bentuk gambar atau memberikan ulasan kepuasan.`;
+            const footerCopy = document.getElementById('footerCopyright');
+            if (footerCopy) footerCopy.innerHTML = `&copy; ${cleaned} Grup Dzikir Najmushshaghir.`;
+
+            const selectEl = document.getElementById('adminYearSelect');
+            const customEl = document.getElementById('adminYearCustomInput');
+            if (selectEl && customEl) {
+                const hasOption = Array.from(selectEl.options).some(opt => opt.value === cleaned);
+                if (hasOption) {
+                    selectEl.value = cleaned;
+                    customEl.classList.add('hidden');
+                } else {
+                    selectEl.value = 'custom';
+                    customEl.value = cleaned;
+                    customEl.classList.remove('hidden');
+                }
+            }
+        }
+
+        document.getElementById('adminYearSelect')?.addEventListener('change', (e) => {
+            const customEl = document.getElementById('adminYearCustomInput');
+            if (!customEl) return;
+            if (e.target.value === 'custom') {
+                customEl.classList.remove('hidden');
+                customEl.focus();
+            } else {
+                customEl.classList.add('hidden');
+            }
+        });
+
+        window.saveScheduleYear = async () => {
+            if (!currentUser) return showToast("Akses ditolak", "error");
+            const selectEl = document.getElementById('adminYearSelect');
+            const customEl = document.getElementById('adminYearCustomInput');
+            const rawYear = selectEl?.value === 'custom' ? customEl?.value : selectEl?.value;
+            const yearNum = parseInt(String(rawYear || '').trim(), 10);
+
+            if (!yearNum || yearNum < 2020 || yearNum > 2099) {
+                return showToast("Masukkan tahun yang valid (2020 - 2099)", "error");
+            }
+
+            const btn = document.getElementById('saveYearConfigBtn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner border-t-white w-3.5 h-3.5"></div>';
+            btn.disabled = true;
+
+            try {
+                const adminHash = await hashSHA256(currentUser.email || currentUser.uid);
+                await setDoc(YEAR_CONFIG_DOC, {
+                    year: String(yearNum),
+                    updatedByHash: adminHash,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                applyScheduleYearUI(String(yearNum));
+                showToast(`Tahun judul berhasil diubah ke ${yearNum}`);
+            } catch (err) {
+                console.error("Error saving year config:", err);
+                showToast("Gagal menyimpan pengaturan tahun", "error");
+            } finally {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        };
+
+        onSnapshot(YEAR_CONFIG_DOC, (docSnap) => {
+            if (docSnap.exists() && docSnap.data().year) {
+                applyScheduleYearUI(docSnap.data().year);
+            } else {
+                applyScheduleYearUI('2026');
+            }
+        }, (err) => {
+            console.log("Year config status:", err);
+        });
 
         const initTheme = () => {
             const isDark = localStorage.getItem('theme') === 'dark' || 
@@ -1277,8 +1385,9 @@
 
         const formatIDDate = (dateString) => {
             if (!dateString) return '';
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            return new Date(dateString).toLocaleDateString('id-ID', options);
+            const normalized = /^\d{4}-\d{2}-\d{2}$/.test(dateString) ? `${dateString}T00:00:00+07:00` : dateString;
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Jakarta' };
+            return new Date(normalized).toLocaleDateString('id-ID', options);
         };
 
         const updateDashboard = () => {
@@ -1318,8 +1427,8 @@
         };
 
         const renderUpcomingSchedule = () => {
-            const now = new Date();
-            const todayStr = now.toISOString().split('T')[0];
+            const nowWIB = new Date(Date.now() + 7 * 60 * 60 * 1000);
+            const todayStr = nowWIB.toISOString().split('T')[0];
 
             const upcomingList = schedulesData
                 .filter(item => !item.isCompleted && item.date >= todayStr)
@@ -1720,26 +1829,22 @@
             canvas.height = height;
             const ctx = canvas.getContext('2d');
 
-            // Background
             ctx.fillStyle = '#f8fafc';
             ctx.fillRect(0, 0, width, height);
 
-            // Header Gradient
             const grad = ctx.createLinearGradient(0, 0, width, headerHeight);
             grad.addColorStop(0, '#14532d');
             grad.addColorStop(1, '#166534');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, width, headerHeight);
 
-            // Header Gold Border
             ctx.fillStyle = '#d4af37';
             ctx.fillRect(0, headerHeight - 6, width, 6);
 
-            // Header Title
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 38px Georgia, serif';
             ctx.textAlign = 'center';
-            ctx.fillText('JADWAL UNDANGAN DZIKIR NAJMUSHSHAGHIR 2026', width / 2, 78);
+            ctx.fillText(`JADWAL UNDANGAN DZIKIR NAJMUSHSHAGHIR ${activeScheduleYear}`, width / 2, 78);
 
             ctx.fillStyle = '#dcfce7';
             ctx.font = '500 22px Inter, Arial, sans-serif';
@@ -1749,7 +1854,6 @@
             ctx.font = '600 16px Inter, Arial, sans-serif';
             ctx.fillText('Balai Pengajian Najmushshaghir', width / 2, 158);
 
-            // Rows
             let y = headerHeight + 36;
             ctx.textAlign = 'left';
             sortedData.forEach((item, idx) => {
@@ -1786,16 +1890,15 @@
                 y += rowHeight;
             });
 
-            // Footer
             ctx.fillStyle = '#64748b';
             ctx.font = '500 16px Inter, Arial, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('© 2026 Grup Dzikir Najmushshaghir • Dikembangkan oleh Muhammad Hafiz', width / 2, height - 35);
+            ctx.fillText(`© ${activeScheduleYear} Grup Dzikir Najmushshaghir • Dikembangkan oleh Muhammad Hafiz`, width / 2, height - 35);
 
             const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
             const ext = format === 'jpeg' ? 'jpg' : 'png';
             const link = document.createElement('a');
-            link.download = `Jadwal_Dzikir_Najmushshaghir_2026.${ext}`;
+            link.download = `Jadwal_Dzikir_Najmushshaghir_${activeScheduleYear}.${ext}`;
             link.href = canvas.toDataURL(mime, 0.95);
             link.click();
             showToast(`Berhasil mengunduh jadwal dalam format ${ext.toUpperCase()}`);
@@ -1942,7 +2045,7 @@
             document.getElementById('inputTime').value = item.timeDetails;
             document.getElementById('inputExactTime').value = item.exactTime || '';
             document.getElementById('inputOrder').value = item.order || 0;
-            document.getElementById('inputStatus').checked = item.isCompleted;
+            document.getElementById('inputStatus').checked = !!item.isCompleted;
             
             openModal('addModal');
         };
@@ -1987,7 +2090,7 @@
 
             const sortedData = [...schedulesData].sort(compareSchedules);
 
-            let text = "*JADWAL MEUDIKE NAJMUSHSHAGHIR 2026*\n\n";
+            let text = `*JADWAL MEUDIKE NAJMUSHSHAGHIR ${activeScheduleYear}*\n\n`;
             sortedData.forEach((item, idx) => {
                 const parts = item.date ? item.date.split('-') : [];
                 const formattedDate = parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : item.date;
@@ -2046,7 +2149,7 @@
             const link = document.createElement("a");
             const url = URL.createObjectURL(blob);
             link.setAttribute("href", url);
-            link.setAttribute("download", `Jadwal_Dzikir_2026_${new Date().toISOString().split('T')[0]}.csv`);
+            link.setAttribute("download", `Jadwal_Dzikir_${activeScheduleYear}_${new Date().toISOString().split('T')[0]}.csv`);
             link.style.visibility = 'hidden';
             document.body.appendChild(link);
             link.click();
