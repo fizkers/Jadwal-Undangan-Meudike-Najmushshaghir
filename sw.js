@@ -28,7 +28,7 @@ try {
   });
 } catch (e) {}
 
-const CACHE_NAME = 'dzikir-najmushshaghir-v3';
+const CACHE_NAME = 'dzikir-najmushshaghir-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -73,14 +73,25 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          return networkResponse;
+        })
+        .catch(() => caches.match('./index.html') || caches.match('./'))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
         fetch(event.request).then((networkResponse) => {
           if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, networkResponse.clone());
-            });
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse.clone()));
           }
         }).catch(() => {});
         return cachedResponse;
@@ -89,16 +100,10 @@ self.addEventListener('fetch', (event) => {
       return fetch(event.request).then((networkResponse) => {
         if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
           const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache));
         }
         return networkResponse;
-      }).catch(() => {
-        if (event.request.mode === 'navigate') {
-          return caches.match('./index.html') || caches.match('./');
-        }
-      });
+      }).catch(() => {});
     })
   );
 });
@@ -135,7 +140,7 @@ self.addEventListener('message', (event) => {
     notificationTimers = [];
 
     const schedules = event.data.schedules || [];
-    const now = new Date().getTime();
+    const now = Date.now();
 
     schedules.forEach((item) => {
       if (item.isCompleted || !item.date || !item.exactTime) return;
@@ -182,7 +187,7 @@ self.addEventListener('notificationclick', (event) => {
         }
       }
       if (clients.openWindow) {
-        return clients.openWindow('./');
+        return clients.openWindow('./index.html');
       }
     })
   );
