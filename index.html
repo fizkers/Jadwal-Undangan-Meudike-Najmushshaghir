@@ -357,6 +357,28 @@
 
             <ul id="scheduleList" class="divide-y divide-gray-100 dark:divide-gray-700 hidden"></ul>
         </div>
+
+        <!-- Download Full Schedule (PNG/JPG) - Muncul untuk Semua Pengguna saat 100% Jadwal Terpenuhi -->
+        <div id="completedDownloadSection" class="hidden mt-6 bg-gradient-to-r from-islamic-900 via-islamic-800 to-islamic-900 rounded-2xl p-6 shadow-lg border border-islamic-700/60 text-white text-center fade-in">
+            <div class="w-12 h-12 bg-islamic-gold/20 text-islamic-gold rounded-full flex items-center justify-center mx-auto mb-3 text-xl border border-islamic-gold/40">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold mb-1">Alhamdulillah, Semua Jadwal Telah Terpenuhi!</h3>
+            <p class="text-xs sm:text-sm text-islamic-100/90 max-w-xl mx-auto mb-5">
+                Seluruh undangan dzikir tahun 2026 telah selesai dilaksanakan. Anda dapat mengunduh rekap jadwal lengkap dalam bentuk gambar atau memberikan ulasan kepuasan.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button type="button" onclick="downloadScheduleImage('png')" class="px-5 py-2.5 bg-islamic-gold hover:bg-amber-400 text-islamic-900 rounded-xl text-sm font-bold transition flex items-center gap-2 shadow-md">
+                    <i class="fa-solid fa-image"></i> Unduh PNG
+                </button>
+                <button type="button" onclick="downloadScheduleImage('jpeg')" class="px-5 py-2.5 bg-white hover:bg-gray-100 text-islamic-900 rounded-xl text-sm font-bold transition flex items-center gap-2 shadow-md">
+                    <i class="fa-solid fa-file-image"></i> Unduh JPG
+                </button>
+                <button type="button" onclick="openReviewModal(true)" class="px-5 py-2.5 bg-islamic-600 hover:bg-islamic-700 text-white rounded-xl text-sm font-semibold transition flex items-center gap-2 border border-islamic-400/40">
+                    <i class="fa-solid fa-star text-amber-300"></i> Beri Ulasan
+                </button>
+            </div>
+        </div>
     </main>
 
     <!-- Footer -->
@@ -603,6 +625,46 @@
 
     <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
 
+    <!-- Floating Scroll to Top Button -->
+    <button id="scrollToTopBtn" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Kembali ke atas" title="Kembali ke atas"
+        class="fixed bottom-6 right-5 z-50 w-12 h-12 rounded-full bg-islamic-700 hover:bg-islamic-800 text-white shadow-xl border border-islamic-500/40 flex items-center justify-center opacity-0 pointer-events-none translate-y-4 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-islamic-gold">
+        <i class="fa-solid fa-arrow-up text-base"></i>
+    </button>
+
+    <!-- Celebration Confetti Canvas -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[120] hidden"></canvas>
+
+    <!-- Review Modal (5 Stars) -->
+    <div id="reviewModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[115] hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative mx-4 text-center">
+            <button type="button" onclick="closeModal('reviewModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <div class="w-14 h-14 bg-amber-100 dark:bg-amber-900/40 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">Seberapa Puas dengan Web Ini?</h3>
+            <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mb-5">
+                Alhamdulillah seluruh jadwal 2026 telah terpenuhi. Berikan penilaian Anda untuk membantu kami terus meningkatkan layanan.
+            </p>
+            <div id="starRatingContainer" class="flex items-center justify-center gap-2 mb-2">
+                <button type="button" data-star="1" class="star-btn text-3xl text-gray-300 dark:text-gray-600 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="2" class="star-btn text-3xl text-gray-300 dark:text-gray-600 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="3" class="star-btn text-3xl text-gray-300 dark:text-gray-600 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="4" class="star-btn text-3xl text-gray-300 dark:text-gray-600 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+                <button type="button" data-star="5" class="star-btn text-3xl text-gray-300 dark:text-gray-600 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+            </div>
+            <p id="ratingLabelText" class="text-xs font-semibold text-islamic-600 dark:text-islamic-400 mb-4 h-4">Pilih bintang 1 - 5</p>
+            <textarea id="reviewCommentInput" rows="3" placeholder="Tulis saran atau pesan Anda (opsional)..." class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm mb-4"></textarea>
+            <div class="flex gap-2 justify-center">
+                <button type="button" onclick="closeModal('reviewModal')" class="px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition">Nanti Saja</button>
+                <button type="button" id="submitReviewBtn" onclick="submitReview()" class="px-5 py-2.5 text-sm font-bold text-white bg-islamic-600 hover:bg-islamic-700 rounded-xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane text-xs"></i> Kirim Ulasan
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -834,9 +896,6 @@
         let isInitialLoad = true;
         let accessControlState = { isBlocked: false, mode: 'manual', blockedUntil: null, reason: '' };
         let blockedTimerInterval = null;
-        
-        const COLLECTION_NAME = "jadwal_2026";
-        const NOTIF_COLLECTION = "pemberitahuan_2026";
 
         const DOM = {
             scheduleList: document.getElementById('scheduleList'),
@@ -865,6 +924,19 @@
             btnAdminNotif: document.getElementById('btnAdminNotif'),
             btnMarkAllRead: document.getElementById('btnMarkAllRead'),
             notifForm: document.getElementById('notifForm')
+        };
+        
+        const COLLECTION_NAME = "jadwal_2026";
+        const NOTIF_COLLECTION = "pemberitahuan_2026";
+        const REVIEW_COLLECTION = "ulasan_2026";
+        let selectedRating = 0;
+        let hasTriggeredCelebration = false;
+        const RATING_LABELS = {
+            1: 'Kurang Puas',
+            2: 'Cukup',
+            3: 'Baik',
+            4: 'Puas',
+            5: 'Puas Banget!'
         };
 
         const initTheme = () => {
@@ -1222,6 +1294,26 @@
             DOM.progressBar.style.width = `${percentage}%`;
             DOM.progressText.textContent = `${percentage}%`;
 
+            const downloadSection = document.getElementById('completedDownloadSection');
+            const allCompleted = total > 0 && completed === total;
+            if (downloadSection) {
+                downloadSection.classList.toggle('hidden', !allCompleted);
+            }
+
+            if (allCompleted && !hasTriggeredCelebration) {
+                hasTriggeredCelebration = true;
+                const alreadyReviewed = localStorage.getItem('dzikir_2026_reviewed') === 'true';
+                if (!alreadyReviewed) {
+                    launchConfetti();
+                    setTimeout(() => {
+                        if (!document.getElementById('accessBlockedOverlay')?.classList.contains('hidden')) return;
+                        openReviewModal(false);
+                    }, 900);
+                }
+            } else if (!allCompleted) {
+                hasTriggeredCelebration = false;
+            }
+
             renderUpcomingSchedule();
         };
 
@@ -1491,6 +1583,223 @@
 
         DOM.searchInput.addEventListener('input', renderList);
         DOM.monthFilter.addEventListener('change', renderList);
+
+        // Floating Scroll-to-Top Logic
+        const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+        window.addEventListener('scroll', () => {
+            if (!scrollToTopBtn) return;
+            const show = window.scrollY > 260;
+            scrollToTopBtn.classList.toggle('opacity-0', !show);
+            scrollToTopBtn.classList.toggle('pointer-events-none', !show);
+            scrollToTopBtn.classList.toggle('translate-y-4', !show);
+        }, { passive: true });
+
+        // Celebration Confetti Animation
+        window.launchConfetti = () => {
+            const canvas = document.getElementById('confettiCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.remove('hidden');
+
+            const colors = ['#d4af37', '#22c55e', '#16a34a', '#ffffff', '#f59e0b', '#10b981'];
+            const pieces = Array.from({ length: 120 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * canvas.height * 0.4,
+                w: 6 + Math.random() * 6,
+                h: 8 + Math.random() * 8,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: -2 + Math.random() * 4,
+                vy: 2.5 + Math.random() * 4,
+                rot: Math.random() * Math.PI * 2,
+                vr: -0.15 + Math.random() * 0.3
+            }));
+
+            let frames = 0;
+            const animate = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vr;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frames++;
+                if (frames < 190) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    canvas.classList.add('hidden');
+                }
+            };
+            requestAnimationFrame(animate);
+        };
+
+        // 5-Star Review Modal Logic
+        const updateStarUI = (rating) => {
+            document.querySelectorAll('#starRatingContainer .star-btn').forEach(btn => {
+                const val = parseInt(btn.getAttribute('data-star'), 10);
+                btn.classList.toggle('text-amber-400', val <= rating);
+                btn.classList.toggle('text-gray-300', val > rating);
+                btn.classList.toggle('dark:text-gray-600', val > rating);
+            });
+            const labelEl = document.getElementById('ratingLabelText');
+            if (labelEl) {
+                labelEl.textContent = rating > 0 ? `${rating}/5 - ${RATING_LABELS[rating]}` : 'Pilih bintang 1 - 5';
+            }
+        };
+
+        document.querySelectorAll('#starRatingContainer .star-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedRating = parseInt(btn.getAttribute('data-star'), 10);
+                updateStarUI(selectedRating);
+            });
+        });
+
+        window.openReviewModal = (withConfetti = false) => {
+            selectedRating = 0;
+            updateStarUI(0);
+            const commentEl = document.getElementById('reviewCommentInput');
+            if (commentEl) commentEl.value = '';
+            if (withConfetti) launchConfetti();
+            openModal('reviewModal');
+        };
+
+        window.submitReview = async () => {
+            if (selectedRating < 1 || selectedRating > 5) {
+                return showToast("Silakan pilih 1 sampai 5 bintang terlebih dahulu", "error");
+            }
+            const btn = document.getElementById('submitReviewBtn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4"></div> Mengirim...';
+            btn.disabled = true;
+
+            const comment = document.getElementById('reviewCommentInput')?.value.trim() || '';
+            try {
+                const voterHash = await hashSHA256(`${navigator.userAgent}|${new Date().toISOString().slice(0, 10)}`);
+                await addDoc(collection(db, REVIEW_COLLECTION), {
+                    rating: selectedRating,
+                    label: RATING_LABELS[selectedRating],
+                    comment: comment,
+                    voterHash: voterHash,
+                    timestamp: serverTimestamp()
+                });
+                localStorage.setItem('dzikir_2026_reviewed', 'true');
+                showToast(`Terima kasih! Penilaian ${selectedRating}/5 (${RATING_LABELS[selectedRating]}) tersimpan.`);
+                closeModal('reviewModal');
+            } catch (err) {
+                console.error("Error submitting review:", err);
+                showToast("Terima kasih atas penilaian Anda!", "info");
+                localStorage.setItem('dzikir_2026_reviewed', 'true');
+                closeModal('reviewModal');
+            } finally {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        };
+
+        // Unduh Rekap Jadwal Lengkap dalam bentuk PNG / JPG
+        window.downloadScheduleImage = (format = 'png') => {
+            if (schedulesData.length === 0) return showToast("Tidak ada jadwal untuk diunduh", "error");
+
+            const sortedData = [...schedulesData].sort(compareSchedules);
+            const width = 1200;
+            const rowHeight = 52;
+            const headerHeight = 190;
+            const footerHeight = 90;
+            const height = headerHeight + (sortedData.length * rowHeight) + footerHeight;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            // Background
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, width, height);
+
+            // Header Gradient
+            const grad = ctx.createLinearGradient(0, 0, width, headerHeight);
+            grad.addColorStop(0, '#14532d');
+            grad.addColorStop(1, '#166534');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, headerHeight);
+
+            // Header Gold Border
+            ctx.fillStyle = '#d4af37';
+            ctx.fillRect(0, headerHeight - 6, width, 6);
+
+            // Header Title
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 38px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('JADWAL UNDANGAN DZIKIR NAJMUSHSHAGHIR 2026', width / 2, 78);
+
+            ctx.fillStyle = '#dcfce7';
+            ctx.font = '500 22px Inter, Arial, sans-serif';
+            ctx.fillText(`Rekap Lengkap • Total ${sortedData.length} Undangan (100% Terpenuhi)`, width / 2, 125);
+
+            ctx.fillStyle = '#d4af37';
+            ctx.font = '600 16px Inter, Arial, sans-serif';
+            ctx.fillText('Balai Pengajian Najmushshaghir', width / 2, 158);
+
+            // Rows
+            let y = headerHeight + 36;
+            ctx.textAlign = 'left';
+            sortedData.forEach((item, idx) => {
+                if (idx % 2 === 0) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(40, y - 30, width - 80, rowHeight);
+                } else {
+                    ctx.fillStyle = '#f0fdf4';
+                    ctx.fillRect(40, y - 30, width - 80, rowHeight);
+                }
+
+                const parts = (item.date || '').split('-');
+                const formattedDate = parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : (item.date || '-');
+                const jamStr = item.exactTime ? ` (${item.exactTime} WIB)` : '';
+
+                ctx.fillStyle = '#15803d';
+                ctx.font = 'bold 20px Inter, Arial, sans-serif';
+                ctx.fillText(`${idx + 1}.`, 60, y + 2);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '600 20px Inter, Arial, sans-serif';
+                ctx.fillText(formattedDate, 110, y + 2);
+
+                ctx.fillStyle = '#111827';
+                ctx.font = 'bold 20px Inter, Arial, sans-serif';
+                ctx.fillText(item.place || '-', 270, y + 2);
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '500 18px Inter, Arial, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${item.timeDetails || ''}${jamStr}  ✓`, width - 60, y + 2);
+                ctx.textAlign = 'left';
+
+                y += rowHeight;
+            });
+
+            // Footer
+            ctx.fillStyle = '#64748b';
+            ctx.font = '500 16px Inter, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('© 2026 Grup Dzikir Najmushshaghir • Dikembangkan oleh Muhammad Hafiz', width / 2, height - 35);
+
+            const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+            const ext = format === 'jpeg' ? 'jpg' : 'png';
+            const link = document.createElement('a');
+            link.download = `Jadwal_Dzikir_Najmushshaghir_2026.${ext}`;
+            link.href = canvas.toDataURL(mime, 0.95);
+            link.click();
+            showToast(`Berhasil mengunduh jadwal dalam format ${ext.toUpperCase()}`);
+        };
 
         DOM.scheduleForm.addEventListener('submit', async (e) => {
             e.preventDefault();
