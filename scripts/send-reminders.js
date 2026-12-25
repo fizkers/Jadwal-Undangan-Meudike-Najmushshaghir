@@ -17,10 +17,14 @@ async function checkAndSendReminders() {
 
   const tokensSnap = await db.collection('fcm_tokens').get();
   const tokens = [];
-  tokensSnap.forEach(doc => {
-    const tokenVal = doc.data().token || doc.id;
+  const tokenDocRefs = [];
+
+  tokensSnap.forEach((docSnap) => {
+    const data = docSnap.data() || {};
+    const tokenVal = data.token || docSnap.id;
     if (tokenVal && tokenVal.length > 20) {
       tokens.push(tokenVal);
+      tokenDocRefs.push(docSnap.ref);
     }
   });
 
@@ -30,7 +34,7 @@ async function checkAndSendReminders() {
   }
 
   for (const docSnap of schedulesSnap.docs) {
-    const item = docSnap.data();
+    const item = docSnap.data() || {};
     if (!item.date || !item.exactTime) continue;
 
     const eventDate = new Date(`${item.date}T${item.exactTime}:00+07:00`);
@@ -69,9 +73,22 @@ async function checkAndSendReminders() {
 
       try {
         const response = await admin.messaging().sendEachForMulticast(message);
-        console.log(`Sukses mengirim notifikasi untuk ${item.place}:`, response.successCount);
+        console.log(`Sukses mengirim notifikasi untuk ${item.place}: ${response.successCount}/${tokens.length}`);
         if (updateFlag) {
           await docSnap.ref.update(updateFlag);
+        }
+
+        const invalidRefs = [];
+        response.responses.forEach((resp, idx) => {
+          if (!resp.success) {
+            const code = resp.error?.code || '';
+            if (code === 'messaging/registration-token-not-registered' || code === 'messaging/invalid-registration-token') {
+              invalidRefs.push(tokenDocRefs[idx]);
+            }
+          }
+        });
+        for (const ref of invalidRefs) {
+          await ref.delete().catch(() => {});
         }
       } catch (err) {
         console.error(`Gagal mengirim notifikasi untuk ${item.place}:`, err);
@@ -80,4 +97,7 @@ async function checkAndSendReminders() {
   }
 }
 
-checkAndSendReminders().catch(console.error);
+checkAndSendReminders().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
