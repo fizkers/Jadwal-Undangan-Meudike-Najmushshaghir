@@ -973,6 +973,12 @@
         const NOTIF_COLLECTION = "pemberitahuan_2026";
         const REVIEW_COLLECTION = "ulasan_2026";
         const STICKER_GIFT_URL = "https://raw.githubusercontent.com/fizkers/Jadwal-Undangan-Meudike-Najmushshaghir/main/assets/Gemini_Generated_Image.jpeg";
+
+        // Preload stiker agar muncul instan saat pop-up kado dibuka
+        const preloadSticker = new Image();
+        preloadSticker.crossOrigin = "anonymous";
+        preloadSticker.src = STICKER_GIFT_URL;
+
         let selectedRating = 0;
         let hasTriggeredCelebration = false;
         const RATING_LABELS = {
@@ -1812,16 +1818,16 @@
                 html: `
                     <div class="text-center space-y-3">
                         <div class="w-36 h-36 mx-auto rounded-2xl bg-islamic-50 dark:bg-gray-900 border-2 border-islamic-gold/60 flex items-center justify-center p-2 gift-bounce shadow-lg">
-                            <img src="${STICKER_GIFT_URL}" alt="Stiker Hadiah"
+                            <img src="${STICKER_GIFT_URL}" alt="Stiker Hadiah" decoding="async" loading="eager"
                                 onerror="this.onerror=null;this.src='./favicon balai najmushshaghir terbaru.png';"
                                 class="w-full h-full object-contain rounded-xl">
                         </div>
                         <p class="text-sm font-semibold text-islamic-700 dark:text-islamic-400">Stiker Spesial Dzikir Najmushshaghir</p>
                         <p class="text-xs text-gray-500 dark:text-gray-400">Simpan atau bagikan stiker dari repositori GitHub Anda.</p>
-                        <a href="${STICKER_GIFT_URL}" download="Stiker_Najmushshaghir_${activeScheduleYear}.png"
+                        <button type="button" onclick="downloadGiftSticker()"
                             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-islamic-gold hover:bg-amber-400 text-islamic-900 text-xs font-bold transition">
                             <i class="fa-solid fa-download"></i> Unduh Stiker
-                        </a>
+                        </button>
                     </div>
                 `,
                 confirmButtonText: 'Selesai',
@@ -1831,157 +1837,31 @@
             });
         }
 
-        window.submitReview = async () => {
-            if (selectedRating < 1 || selectedRating > 5) return showToast("Silakan pilih 1 sampai 5 bintang terlebih dahulu", "error");
-            const btn = document.getElementById('submitReviewBtn');
-            const orig = btn.innerHTML;
-            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4"></div> Mengirim...'; btn.disabled = true;
-            const ratingVal = selectedRating;
-            const labelVal = RATING_LABELS[ratingVal];
+        window.downloadGiftSticker = async () => {
+            const filename = `Stiker_Najmushshaghir_${activeScheduleYear}.jpg`;
             try {
-                const voterHash = await hashSHA256(`${navigator.userAgent}|${new Date().toISOString().slice(0, 10)}`);
-                await addDoc(collection(db, REVIEW_COLLECTION), {
-                    rating: ratingVal, label: labelVal,
-                    comment: document.getElementById('reviewCommentInput')?.value.trim() || '',
-                    voterHash, timestamp: serverTimestamp()
-                });
-                localStorage.setItem('dzikir_2026_reviewed', 'true');
-                closeModal('reviewModal');
-                await showThankYouAndGiftPopups(ratingVal, labelVal);
-            } catch {
-                localStorage.setItem('dzikir_2026_reviewed', 'true');
-                closeModal('reviewModal');
-                await showThankYouAndGiftPopups(ratingVal, labelVal);
-            } finally { btn.innerHTML = orig; btn.disabled = false; }
-        };
-
-        function drawScheduleCanvasPart(sortedData, startIdx, endIdx, partIndex, totalParts, format, ratio43 = false) {
-            const items = sortedData.slice(startIdx, endIdx);
-            const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
-            const ext = format === 'jpeg' ? 'jpg' : 'png';
-
-            let width = 1200;
-            let rowHeight = 52;
-            let headerHeight = 190;
-            let footerHeight = 90;
-            let height = headerHeight + (items.length * rowHeight) + footerHeight;
-
-            if (ratio43) {
-                width = 1200;
-                height = 900; // Rasio 4:3 untuk Story WA / galeri
-                headerHeight = 155;
-                footerHeight = 72;
-                const usableH = height - headerHeight - footerHeight;
-                rowHeight = Math.max(40, Math.min(62, Math.floor(usableH / Math.max(items.length, 1))));
-            }
-
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(0, 0, width, height);
-
-            const grad = ctx.createLinearGradient(0, 0, width, headerHeight);
-            grad.addColorStop(0, '#14532d');
-            grad.addColorStop(1, '#166534');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, width, headerHeight);
-
-            ctx.fillStyle = '#d4af37';
-            ctx.fillRect(0, headerHeight - 6, width, 6);
-
-            ctx.fillStyle = '#ffffff';
-            ctx.font = ratio43 ? 'bold 32px Georgia, serif' : 'bold 38px Georgia, serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(`JADWAL UNDANGAN DZIKIR NAJMUSHSHAGHIR ${activeScheduleYear}`, width / 2, ratio43 ? 62 : 78);
-
-            const subtitle = totalParts > 1
-                ? `Rekap Bagian ${partIndex}/${totalParts} • Total ${sortedData.length} Undangan (100% Terpenuhi)`
-                : `Rekap Lengkap • Total ${sortedData.length} Undangan (100% Terpenuhi)`;
-            ctx.fillStyle = '#dcfce7';
-            ctx.font = '500 20px Inter, Arial, sans-serif';
-            ctx.fillText(subtitle, width / 2, ratio43 ? 102 : 125);
-
-            ctx.fillStyle = '#d4af37';
-            ctx.font = '600 15px Inter, Arial, sans-serif';
-            ctx.fillText('Balai Pengajian Najmushshaghir', width / 2, ratio43 ? 132 : 158);
-
-            let y = headerHeight + 34;
-            ctx.textAlign = 'left';
-            items.forEach((item, localIdx) => {
-                const globalIdx = startIdx + localIdx;
-                ctx.fillStyle = localIdx % 2 === 0 ? '#ffffff' : '#f0fdf4';
-                ctx.fillRect(40, y - 28, width - 80, rowHeight - 4);
-
-                const p = (item.date || '').split('-');
-                const fDate = p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : (item.date || '-');
-
-                ctx.fillStyle = '#15803d';
-                ctx.font = 'bold 19px Inter, Arial, sans-serif';
-                ctx.fillText(`${globalIdx + 1}.`, 60, y + 2);
-
-                ctx.fillStyle = '#0f172a';
-                ctx.font = '600 19px Inter, Arial, sans-serif';
-                ctx.fillText(fDate, 110, y + 2);
-
-                ctx.fillStyle = '#111827';
-                ctx.font = 'bold 19px Inter, Arial, sans-serif';
-                ctx.fillText(item.place || '-', 270, y + 2);
-
-                ctx.fillStyle = '#475569';
-                ctx.font = '500 17px Inter, Arial, sans-serif';
-                ctx.textAlign = 'right';
-                ctx.fillText(`${item.timeDetails || ''}${item.exactTime ? ` (${item.exactTime} WIB)` : ''}  ✓`, width - 60, y + 2);
-
-                ctx.textAlign = 'left';
-                y += rowHeight;
-            });
-
-            ctx.fillStyle = '#64748b';
-            ctx.font = '500 15px Inter, Arial, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(`© ${activeScheduleYear} Grup Dzikir Najmushshaghir • Dikembangkan oleh Muhammad Hafiz`, width / 2, height - 28);
-
-            const suffix = totalParts > 1 ? `_Part_${partIndex}_of_${totalParts}_4x3` : '';
-            const link = document.createElement('a');
-            link.download = `Jadwal_Dzikir_Najmushshaghir_${activeScheduleYear}${suffix}.${ext}`;
-            link.href = canvas.toDataURL(mime, 0.95);
-            link.click();
-        }
-
-        window.promptDownloadLayout = async (format = 'png') => {
-            if (schedulesData.length === 0) return showToast("Tidak ada jadwal untuk diunduh", "error");
-            const ext = format === 'jpeg' ? 'JPG' : 'PNG';
-            const isDark = document.documentElement.classList.contains('dark');
-
-            const res = await Swal.fire({
-                title: `Pilih Format Unduhan ${ext}`,
-                text: 'Pilih tata letak gambar yang ingin Anda unduh:',
-                icon: 'question',
-                showCancelButton: true,
-                showDenyButton: true,
-                confirmButtonText: 'Unduh 1 Gambar',
-                denyButtonText: 'Unduh 2 Gambar (4:3)',
-                cancelButtonText: 'Batal',
-                confirmButtonColor: '#15803d',
-                denyButtonColor: '#d97706',
-                background: isDark ? '#1f2937' : '#ffffff',
-                color: isDark ? '#f3f4f6' : '#111827'
-            });
-
-            const sortedData = [...schedulesData].sort(compareSchedules);
-            if (res.isConfirmed) {
-                drawScheduleCanvasPart(sortedData, 0, sortedData.length, 1, 1, format, false);
-                showToast(`Berhasil mengunduh 1 gambar (${ext})`);
-            } else if (res.isDenied) {
-                const mid = Math.ceil(sortedData.length / 2);
-                drawScheduleCanvasPart(sortedData, 0, mid, 1, 2, format, true);
-                setTimeout(() => {
-                    drawScheduleCanvasPart(sortedData, mid, sortedData.length, 2, 2, format, true);
-                }, 350);
-                showToast(`Berhasil mengunduh 2 gambar rasio 4:3 (${ext})`);
+                const res = await fetch(STICKER_GIFT_URL, { mode: 'cors', cache: 'force-cache' });
+                if (!res.ok) throw new Error('Fetch gagal');
+                const blob = await res.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+                showToast("Stiker berhasil diunduh");
+            } catch (e) {
+                const link = document.createElement('a');
+                link.href = STICKER_GIFT_URL;
+                link.download = filename;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                showToast("Membuka unduhan stiker", "info");
             }
         };
 
