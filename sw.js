@@ -28,7 +28,7 @@ try {
   });
 } catch (e) {}
 
-const CACHE_NAME = 'dzikir-najmushshaghir-v5';
+const CACHE_NAME = 'dzikir-najmushshaghir-v6';
 const STICKER_URL = 'https://raw.githubusercontent.com/fizkers/Jadwal-Undangan-Meudike-Najmushshaghir/main/assets/Gemini_Generated_Image.jpeg';
 const ASSETS_TO_CACHE = [
   './',
@@ -51,10 +51,16 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME).then((cache) => {
       return Promise.allSettled(
         ASSETS_TO_CACHE.map((url) => {
-          const req = url.startsWith('http') && !url.includes(self.location.origin)
-            ? new Request(url, { mode: 'cors' })
-            : new Request(url, { cache: 'reload' });
-          return cache.add(req).catch(() => {});
+          const isExternal = url.startsWith('http') && !url.includes(self.location.origin);
+          if (!isExternal) {
+            return cache.add(new Request(url, { cache: 'reload' })).catch(() => {});
+          }
+          // Coba mode CORS terlebih dahulu, fallback ke no-cors bila CDN menolak CORS
+          return cache.add(new Request(url, { mode: 'cors' })).catch(() => {
+            return fetch(new Request(url, { mode: 'no-cors' }))
+              .then((res) => cache.put(url, res))
+              .catch(() => {});
+          });
         })
       );
     }).then(() => self.skipWaiting())
