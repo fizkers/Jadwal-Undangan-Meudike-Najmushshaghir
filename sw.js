@@ -28,12 +28,14 @@ try {
   });
 } catch (e) {}
 
-const CACHE_NAME = 'dzikir-najmushshaghir-v4';
+const CACHE_NAME = 'dzikir-najmushshaghir-v5';
+const STICKER_URL = 'https://raw.githubusercontent.com/fizkers/Jadwal-Undangan-Meudike-Najmushshaghir/main/assets/Gemini_Generated_Image.jpeg';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './favicon balai najmushshaghir terbaru.png',
+  STICKER_URL,
   'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/sweetalert2@11',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
@@ -88,22 +90,14 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        fetch(event.request).then((networkResponse) => {
-          if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse.clone()));
-          }
-        }).catch(() => {});
-        return cachedResponse;
-      }
-
-      return fetch(event.request).then((networkResponse) => {
+      const fetchPromise = fetch(event.request).then((networkResponse) => {
         if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache));
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse.clone()));
         }
         return networkResponse;
-      }).catch(() => {});
+      }).catch(() => cachedResponse);
+
+      return cachedResponse || fetchPromise;
     })
   );
 });
@@ -147,7 +141,7 @@ self.addEventListener('message', (event) => {
 
       const eventDateTimeStr = `${item.date}T${item.exactTime}:00+07:00`;
       const eventTime = new Date(eventDateTimeStr).getTime();
-      
+
       if (isNaN(eventTime)) return;
 
       const reminderTimes = [
