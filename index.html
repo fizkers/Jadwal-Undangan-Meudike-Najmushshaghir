@@ -100,6 +100,38 @@
             0% { transform: translateX(100%); }
             100% { transform: translateX(-100%); }
         }
+
+        .review-marquee-content {
+            display: inline-flex;
+            align-items: center;
+            gap: 1.5rem;
+            white-space: nowrap;
+            animation: marquee 32s linear infinite;
+            will-change: transform;
+        }
+        .marquee-container:hover .review-marquee-content {
+            animation-play-state: paused;
+        }
+
+        .play-stars-outer {
+            position: relative;
+            display: inline-block;
+            font-size: 1rem;
+            line-height: 1;
+            color: #cbd5e1;
+        }
+        .dark .play-stars-outer {
+            color: #475569;
+        }
+        .play-stars-inner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            color: #fbbf24;
+            width: 0%;
+        }
     </style>
 </head>
 
@@ -399,8 +431,35 @@
                     <i class="fa-solid fa-star text-amber-300"></i> Beri Ulasan
                 </button>
             </div>
+
+            <!-- Persentase & Bintang Ulasan ala Google Play di bawah tombol Beri Ulasan -->
+            <div id="playRatingSummary" class="mt-4 inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2 rounded-xl bg-black/25 border border-white/15 text-xs">
+                <div class="play-stars-outer" aria-hidden="true">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    <div id="playRatingStarsFill" class="play-stars-inner">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                </div>
+                <span id="playRatingScoreText" class="font-bold text-amber-300">0.0/5</span>
+                <span id="playRatingPercentText" class="font-semibold text-white">(0%)</span>
+                <span id="playRatingCountText" class="text-islamic-100/80">• 0 ulasan</span>
+            </div>
         </div>
     </main>
+
+    <!-- Running Text Ulasan Real-Time dari Firebase Firestore ("ulasan") tepat di atas Footer -->
+    <div id="reviewsMarqueeBar" class="bg-islamic-900/95 text-islamic-100 border-t border-islamic-700/60 text-xs py-2 px-4">
+        <div class="max-w-7xl mx-auto flex items-center gap-2.5 overflow-hidden">
+            <span class="bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1 flex-shrink-0">
+                <i class="fa-solid fa-star text-[10px]"></i> ULASAN
+            </span>
+            <div class="marquee-container flex-grow">
+                <div id="reviewsMarqueeContent" class="review-marquee-content text-xs text-islamic-100/90">
+                    <span>Belum ada ulasan ditampilkan.</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Footer (Chat Developer dipindahkan ke Menu Navigasi Admin) -->
     <footer class="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 mt-auto transition-colors">
@@ -704,7 +763,7 @@
     <!-- Celebration Confetti Canvas -->
     <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[120] hidden"></canvas>
 
-    <!-- Review Modal (5 Stars) -->
+    <!-- Review Modal (5 Stars + Optional Username) -->
     <div id="reviewModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[115] hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
         <div class="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-md p-6 shadow-2xl transform scale-95 transition-transform duration-300 relative mx-4 text-center">
             <button type="button" onclick="closeModal('reviewModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
@@ -724,7 +783,9 @@
                 <button type="button" data-star="4" class="star-btn text-3xl text-gray-300 dark:text-gray-600 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
                 <button type="button" data-star="5" class="star-btn text-3xl text-gray-300 dark:text-gray-600 hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
             </div>
-            <p id="ratingLabelText" class="text-xs font-semibold text-islamic-600 dark:text-islamic-400 mb-4 h-4">Pilih bintang 1 - 5</p>
+            <p id="ratingLabelText" class="text-xs font-semibold text-islamic-600 dark:text-islamic-400 mb-3 h-4">Pilih bintang 1 - 5</p>
+            <input type="text" id="reviewUsernameInput" maxlength="40" placeholder="Username (opsional, boleh dikosongkan)"
+                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm mb-3">
             <textarea id="reviewCommentInput" rows="3" placeholder="Tulis saran atau pesan Anda (opsional)..." class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm mb-4"></textarea>
             <div class="flex gap-2 justify-center">
                 <button type="button" onclick="closeModal('reviewModal')" class="px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl transition">Nanti Saja</button>
@@ -971,10 +1032,9 @@
         
         const COLLECTION_NAME = "jadwal_2026";
         const NOTIF_COLLECTION = "pemberitahuan_2026";
-        const REVIEW_COLLECTION = "ulasan_2026";
+        const REVIEW_COLLECTION = "ulasan";
         const STICKER_GIFT_URL = "https://raw.githubusercontent.com/fizkers/Jadwal-Undangan-Meudike-Najmushshaghir/main/assets/Gemini_Generated_Image.jpeg";
 
-        // Preload stiker agar muncul instan saat pop-up kado dibuka
         const preloadSticker = new Image();
         preloadSticker.crossOrigin = "anonymous";
         preloadSticker.src = STICKER_GIFT_URL;
@@ -988,6 +1048,54 @@
             4: 'Puas',
             5: 'Puas Banget!'
         };
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function renderReviewsSummaryAndMarquee(reviews) {
+            const fillEl = document.getElementById('playRatingStarsFill');
+            const scoreEl = document.getElementById('playRatingScoreText');
+            const pctEl = document.getElementById('playRatingPercentText');
+            const countEl = document.getElementById('playRatingCountText');
+            const marqueeEl = document.getElementById('reviewsMarqueeContent');
+
+            const valid = reviews.filter(r => Number(r.rating) >= 1 && Number(r.rating) <= 5);
+            const totalCount = valid.length;
+            const avg = totalCount > 0
+                ? valid.reduce((acc, r) => acc + Number(r.rating), 0) / totalCount
+                : 0;
+            const pct = Math.round((avg / 5) * 100);
+
+            if (fillEl) fillEl.style.width = `${(avg / 5) * 100}%`;
+            if (scoreEl) scoreEl.textContent = `${avg.toFixed(1)}/5`;
+            if (pctEl) pctEl.textContent = `(${pct}%)`;
+            if (countEl) countEl.textContent = `• ${totalCount} ulasan`;
+
+            if (marqueeEl) {
+                if (totalCount === 0) {
+                    marqueeEl.innerHTML = '<span>Belum ada ulasan di Firestore ("ulasan"). Jadilah yang pertama memberi ulasan!</span>';
+                } else {
+                    const itemsHtml = valid.map((r) => {
+                        const user = escapeHTML((r.username || '').trim() || 'Pengunjung');
+                        const stars = '★'.repeat(Number(r.rating)) + '☆'.repeat(5 - Number(r.rating));
+                        const comment = (r.comment || '').trim();
+                        const commentPart = comment ? ` — "${escapeHTML(comment)}"` : '';
+                        return `<span class="inline-flex items-center gap-1.5"><strong class="text-white">${user}</strong><span class="text-amber-300 tracking-tighter">${stars}</span><span>${commentPart}</span></span>`;
+                    }).join('<span class="text-islamic-500/70">•</span>');
+                    marqueeEl.innerHTML = `${itemsHtml}<span class="text-islamic-500/70">•</span>${itemsHtml}`;
+                }
+            }
+        }
+
+        onSnapshot(query(collection(db, REVIEW_COLLECTION), orderBy("timestamp", "desc")), (snapshot) => {
+            const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderReviewsSummaryAndMarquee(list);
+        }, () => {
+            renderReviewsSummaryAndMarquee([]);
+        });
 
         function applyScheduleYearUI(yearVal) {
             const cleaned = String(yearVal || '2026').replace(/\D/g, '').slice(0, 4) || '2026';
@@ -1784,9 +1892,51 @@
         });
         window.openReviewModal = (withConfetti = false) => {
             selectedRating = 0; updateStarUI(0);
+            const u = document.getElementById('reviewUsernameInput'); if (u) u.value = '';
             const c = document.getElementById('reviewCommentInput'); if (c) c.value = '';
             if (withConfetti) launchConfetti();
             openModal('reviewModal');
+        };
+
+        window.submitReview = async () => {
+            if (!selectedRating || selectedRating < 1 || selectedRating > 5) {
+                return showToast("Silakan pilih rating 1 sampai 5 bintang terlebih dahulu", "error");
+            }
+            const btn = document.getElementById('submitReviewBtn');
+            const originalHTML = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.innerHTML = '<div class="spinner border-t-white w-4 h-4"></div> Mengirim...';
+                btn.disabled = true;
+            }
+            const username = (document.getElementById('reviewUsernameInput')?.value || '').trim();
+            const comment = (document.getElementById('reviewCommentInput')?.value || '').trim();
+            const label = RATING_LABELS[selectedRating] || '';
+            try {
+                const reviewerHash = await hashSHA256(`${navigator.userAgent}|${activeScheduleYear}`);
+                await addDoc(collection(db, REVIEW_COLLECTION), {
+                    username,
+                    rating: selectedRating,
+                    ratingLabel: label,
+                    comment,
+                    year: activeScheduleYear,
+                    reviewerHash,
+                    timestamp: serverTimestamp()
+                });
+                localStorage.setItem('dzikir_2026_reviewed', 'true');
+                closeModal('reviewModal');
+                await showThankYouAndGiftPopups(selectedRating, label);
+            } catch (err) {
+                console.error("Error submitting review:", err);
+                const msg = err.code === 'permission-denied'
+                    ? "Izin Firestore ulasan ditolak. Cek Firestore Rules."
+                    : `Gagal mengirim ulasan: ${err.message || err.code}`;
+                showToast(msg, "error");
+            } finally {
+                if (btn) {
+                    btn.innerHTML = originalHTML;
+                    btn.disabled = false;
+                }
+            }
         };
 
         async function showThankYouAndGiftPopups(rating, label) {
@@ -1866,6 +2016,123 @@
         };
 
         window.downloadScheduleImage = (format = 'png') => window.promptDownloadLayout(format);
+
+        function buildScheduleCanvas(sortedData, format, sliceIndex = 0, sliceTotal = 1) {
+            const width = 1200;
+            const headerHeight = 170;
+            const footerHeight = 80;
+            const rowHeight = 68;
+            const totalRows = sortedData.length;
+
+            let startIdx = 0;
+            let endIdx = totalRows;
+            if (sliceTotal === 2) {
+                const mid = Math.ceil(totalRows / 2);
+                startIdx = sliceIndex === 0 ? 0 : mid;
+                endIdx = sliceIndex === 0 ? mid : totalRows;
+            }
+            const rows = sortedData.slice(startIdx, endIdx);
+            const contentHeight = Math.max(240, rows.length * rowHeight + 40);
+            const height = sliceTotal === 2 ? Math.max(900, Math.round(width * 0.75)) : headerHeight + contentHeight + footerHeight;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, width, headerHeight);
+            grad.addColorStop(0, '#14532d');
+            grad.addColorStop(1, '#065f46');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, headerHeight);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 34px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`JADWAL UNDANGAN DZIKIR NAJMUSHSHAGHIR ${activeScheduleYear}`, width / 2, 74);
+
+            ctx.fillStyle = '#dcfce7';
+            ctx.font = '500 20px Inter, Arial, sans-serif';
+            const partLabel = sliceTotal === 2 ? ` • Bagian ${sliceIndex + 1}/2 (4:3)` : ' • Rekap Lengkap';
+            ctx.fillText(`Total ${totalRows} Undangan (100% Terpenuhi)${partLabel}`, width / 2, 122);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, headerHeight, width, height - headerHeight - footerHeight);
+
+            let y = headerHeight + 36;
+            const usableRowH = sliceTotal === 2 && rows.length > 0
+                ? Math.min(rowHeight, Math.floor((height - headerHeight - footerHeight - 24) / rows.length))
+                : rowHeight;
+
+            rows.forEach((item, i) => {
+                const num = startIdx + i + 1;
+                ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f0fdf4';
+                ctx.fillRect(48, y - 24, width - 96, usableRowH - 8);
+
+                ctx.fillStyle = '#14532d';
+                ctx.font = 'bold 18px Inter, Arial, sans-serif';
+                ctx.textAlign = 'left';
+                const jamStr = item.exactTime ? ` (${item.exactTime} WIB)` : '';
+                ctx.fillText(`${num}. ${item.place || ''}`, 68, y + 4);
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '500 16px Inter, Arial, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${item.date || ''} • ${item.timeDetails || ''}${jamStr}`, width - 68, y + 4);
+
+                y += usableRowH;
+            });
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(0, height - footerHeight, width, height - (height - footerHeight));
+            ctx.fillStyle = '#334155';
+            ctx.font = '500 16px Inter, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`© ${activeScheduleYear} Grup Dzikir Najmushshaghir • Dikembangkan oleh Muhammad Hafiz`, width / 2, height - 34);
+
+            return canvas;
+        }
+
+        window.promptDownloadLayout = async (format = 'png') => {
+            if (!schedulesData.length) return showToast("Tidak ada jadwal untuk diunduh", "error");
+            const isDark = document.documentElement.classList.contains('dark');
+            const ext = format === 'jpeg' ? 'jpg' : 'png';
+            const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+
+            const result = await Swal.fire({
+                title: `Pilih Format Unduh (${ext.toUpperCase()})`,
+                text: 'Pilih tata letak gambar jadwal yang ingin Anda simpan.',
+                icon: 'question',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: 'Unduh 1 Gambar',
+                denyButtonText: 'Unduh 2 Gambar (4:3)',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#16a34a',
+                denyButtonColor: '#0f766e',
+                background: isDark ? '#1f2937' : '#ffffff',
+                color: isDark ? '#f3f4f6' : '#111827'
+            });
+
+            const sortedData = [...schedulesData].sort(compareSchedules);
+            if (result.isConfirmed) {
+                const canvas = buildScheduleCanvas(sortedData, format, 0, 1);
+                const a = document.createElement('a');
+                a.download = `Jadwal_Dzikir_Najmushshaghir_${activeScheduleYear}_1of1.${ext}`;
+                a.href = canvas.toDataURL(mime, 0.95);
+                a.click();
+                showToast(`Berhasil mengunduh 1 gambar (${ext.toUpperCase()})`);
+            } else if (result.isDenied) {
+                [0, 1].forEach((partIdx) => {
+                    const canvas = buildScheduleCanvas(sortedData, format, partIdx, 2);
+                    const a = document.createElement('a');
+                    a.download = `Jadwal_Dzikir_Najmushshaghir_${activeScheduleYear}_Bagian_${partIdx + 1}_dari_2.${ext}`;
+                    a.href = canvas.toDataURL(mime, 0.95);
+                    a.click();
+                });
+                showToast(`Berhasil mengunduh 2 gambar 4:3 (${ext.toUpperCase()})`);
+            }
+        };
 
         DOM.scheduleForm.addEventListener('submit', async (e) => {
             e.preventDefault();
