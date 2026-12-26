@@ -51,7 +51,10 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME).then((cache) => {
       return Promise.allSettled(
         ASSETS_TO_CACHE.map((url) => {
-          return cache.add(new Request(url, { cache: 'reload' })).catch(() => {});
+          const req = url.startsWith('http') && !url.includes(self.location.origin)
+            ? new Request(url, { mode: 'cors' })
+            : new Request(url, { cache: 'reload' });
+          return cache.add(req).catch(() => {});
         })
       );
     }).then(() => self.skipWaiting())
@@ -176,7 +179,7 @@ self.addEventListener('notificationclick', (event) => {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (let i = 0; i < clientList.length; i++) {
         let client = clientList[i];
-        if (client.url && 'focus' in client) {
+        if ('focus' in client) {
           return client.focus();
         }
       }
