@@ -165,7 +165,7 @@
         </div>
     </nav>
 
-    <!-- Maintenance / Access Blocked Overlay (PIN 4 Digit + Login Admin) -->
+    <!-- Maintenance / Access Blocked Overlay (Hanya PIN 4 Digit & Chat Developer) -->
     <div id="accessBlockedOverlay" class="hidden fixed inset-0 bg-islamic-900/95 backdrop-blur-md z-[90] flex flex-col items-center justify-center p-6 text-center text-white">
         <div class="bg-white/10 border border-white/20 rounded-3xl p-7 sm:p-8 max-w-md w-full shadow-2xl">
             <div class="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl border border-amber-400/30">
@@ -193,9 +193,6 @@
             </form>
 
             <div class="flex flex-col gap-2 pt-3 border-t border-white/15">
-                <button onclick="openModal('loginModal')" class="w-full py-2.5 bg-islamic-600 hover:bg-islamic-700 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 border border-islamic-500/40">
-                    <i class="fa-solid fa-user-shield"></i> Login Admin
-                </button>
                 <a href="https://wa.me/6285369082889?text=Assalamu'alaikum%20Developer%2C%20saya%20memerlukan%20bantuan%20terkait%20akses%20Jadwal%20Dzikir%20Najmushshaghir." target="_blank" rel="noopener noreferrer"
                     class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
                     <i class="fa-brands fa-whatsapp text-lg"></i> Chat Developer
@@ -400,20 +397,13 @@
         </div>
     </main>
 
-    <!-- Footer -->
+    <!-- Footer (Chat Developer dipindahkan ke Menu Navigasi Admin) -->
     <footer class="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 mt-auto transition-colors">
         <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
             <p id="footerCopyright">&copy; 2026 Grup Dzikir Najmushshaghir.</p>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <p class="flex items-center gap-1.5">
-                    Dikembangkan dengan <i class="fa-solid fa-heart text-red-500"></i> oleh <span class="font-medium text-islamic-700 dark:text-islamic-400">Muhammad Hafiz</span>
-                </p>
-                <a href="https://wa.me/6285369082889?text=Assalamu'alaikum%20Muhammad%20Hafiz%2C%20saya%20ingin%20bertanya%20mengenai%20aplikasi%20Jadwal%20Dzikir%20Najmushshaghir." target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition transform hover:scale-105">
-                    <i class="fa-brands fa-whatsapp text-sm"></i>
-                    <span>Chat Developer</span>
-                </a>
-            </div>
+            <p class="flex items-center gap-1.5">
+                Dikembangkan dengan <i class="fa-solid fa-heart text-red-500"></i> oleh <span class="font-medium text-islamic-700 dark:text-islamic-400">Muhammad Hafiz</span>
+            </p>
         </div>
     </footer>
 
@@ -634,17 +624,23 @@
                     <textarea id="blockReasonInput" rows="2" placeholder="Contoh: Website sedang pemeliharaan jadwal oleh pengurus..." class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm"></textarea>
                 </div>
 
-                <!-- Edit PIN Admin 4 Digit -->
+                <!-- Edit PIN Admin 4 Digit (Wajib PIN Lama) -->
                 <div class="pt-3 border-t border-gray-100 dark:border-gray-700">
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                         <i class="fa-solid fa-key text-amber-500 mr-1"></i> Edit PIN Akses Admin (4 Digit)
                     </label>
-                    <div class="flex gap-2">
-                        <input type="password" id="adminPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="PIN 4 digit baru"
-                            class="flex-grow px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm font-mono tracking-[0.25em]">
-                        <button type="button" id="saveAdminPinBtn" onclick="saveAdminPin()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl transition flex items-center gap-1.5 flex-shrink-0">
-                            <i class="fa-solid fa-floppy-disk"></i> Simpan PIN
-                        </button>
+                    <div class="space-y-2">
+                        <div id="oldPinWrapper" class="hidden">
+                            <input type="password" id="adminOldPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="PIN lama (4 digit)"
+                                class="w-full px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm font-mono tracking-[0.25em]">
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="password" id="adminPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="PIN baru (4 digit)"
+                                class="flex-grow px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm font-mono tracking-[0.25em]">
+                            <button type="button" id="saveAdminPinBtn" onclick="saveAdminPin()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl transition flex items-center gap-1.5 flex-shrink-0">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan PIN
+                            </button>
+                        </div>
                     </div>
                     <p id="adminPinStatusText" class="text-[11px] text-gray-400 mt-1">PIN disimpan aman dalam format hash SHA-256 di Firestore.</p>
                 </div>
@@ -674,6 +670,15 @@
                         </button>
                     </div>
                     <p class="text-[11px] text-gray-400 mt-1">Berlaku real-time untuk judul utama, unduhan, dan footer seluruh pengunjung.</p>
+                </div>
+
+                <!-- Tombol Chat Developer (Khusus Admin) -->
+                <div class="pt-3 border-t border-gray-100 dark:border-gray-700">
+                    <a href="https://wa.me/6285369082889?text=Assalamu'alaikum%20Muhammad%20Hafiz%2C%20saya%20admin%20Jadwal%20Dzikir%20Najmushshaghir%20ingin%20berdiskusi%20mengenai%20aplikasi." target="_blank" rel="noopener noreferrer"
+                       class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>Chat Developer</span>
+                    </a>
                 </div>
 
                 <div class="pt-2 flex gap-2 justify-end">
@@ -926,6 +931,12 @@
         let blockedTimerInterval = null;
         let activeScheduleYear = localStorage.getItem('dzikir_active_year') || '2026';
 
+        function updateOldPinVisibility() {
+            const oldPinWrapper = document.getElementById('oldPinWrapper');
+            if (!oldPinWrapper) return;
+            oldPinWrapper.classList.toggle('hidden', !storedAdminPinHash);
+        }
+
         const DOM = {
             scheduleList: document.getElementById('scheduleList'),
             listLoading: document.getElementById('listLoading'),
@@ -998,6 +1009,7 @@
             }
         }
         applyScheduleYearUI(activeScheduleYear);
+        updateOldPinVisibility();
 
         document.getElementById('adminYearSelect')?.addEventListener('change', (e) => {
             const customEl = document.getElementById('adminYearCustomInput');
@@ -1049,10 +1061,23 @@
 
         window.saveAdminPin = async () => {
             if (!currentUser) return showToast("Silakan login sebagai Admin terlebih dahulu", "error");
+            const oldPinInput = document.getElementById('adminOldPinInput');
             const pinInput = document.getElementById('adminPinInput');
+            const oldPinVal = (oldPinInput?.value || '').trim();
             const rawPin = (pinInput?.value || '').trim();
+
+            if (storedAdminPinHash) {
+                if (!/^\d{4}$/.test(oldPinVal)) {
+                    return showToast("Masukkan PIN lama (4 digit angka) terlebih dahulu", "error");
+                }
+                const oldPinHash = await hashSHA256(oldPinVal);
+                if (oldPinHash !== storedAdminPinHash) {
+                    return showToast("PIN lama tidak sesuai. Perubahan dibatalkan.", "error");
+                }
+            }
+
             if (!/^\d{4}$/.test(rawPin)) {
-                return showToast("PIN harus berupa tepat 4 digit angka", "error");
+                return showToast("PIN baru harus berupa tepat 4 digit angka", "error");
             }
 
             const btn = document.getElementById('saveAdminPinBtn');
@@ -1070,7 +1095,9 @@
                 }, { merge: true });
                 storedAdminPinHash = pinHash;
                 localStorage.setItem('dzikir_admin_pin_hash', pinHash);
+                if (oldPinInput) oldPinInput.value = '';
                 if (pinInput) pinInput.value = '';
+                updateOldPinVisibility();
                 const st = document.getElementById('adminPinStatusText');
                 if (st) st.textContent = 'PIN 4 digit aktif & tersimpan aman (SHA-256) di Firestore.';
                 showToast("PIN Admin 4 digit berhasil disimpan");
@@ -1093,13 +1120,16 @@
 
             const inputHash = await hashSHA256(pinVal);
             if (!storedAdminPinHash) {
-                return showToast("PIN Admin belum diatur. Gunakan Login Admin.", "error");
+                return showToast("PIN Admin belum diatur. Hubungi Developer.", "error");
             }
             if (inputHash === storedAdminPinHash) {
                 sessionStorage.setItem('dzikir_pin_unlocked', 'true');
                 document.getElementById('unlockPinInput').value = '';
                 applyAccessControlUI();
-                showToast("Akses berhasil dibuka dengan PIN Admin");
+                showToast("PIN benar! Akses Admin dibuka. Nonaktifkan blokir untuk membuka bagi pengunjung.");
+                if (!currentUser) {
+                    openModal('loginModal');
+                }
             } else {
                 showToast("PIN salah. Silakan coba lagi.", "error");
             }
@@ -1115,6 +1145,7 @@
             if (docSnap.exists() && docSnap.data().pinHash) {
                 storedAdminPinHash = docSnap.data().pinHash;
                 localStorage.setItem('dzikir_admin_pin_hash', storedAdminPinHash);
+                updateOldPinVisibility();
                 const st = document.getElementById('adminPinStatusText');
                 if (st) st.textContent = 'PIN 4 digit sudah aktif & tersimpan aman (SHA-256) di Firestore.';
             }
@@ -1310,6 +1341,41 @@
 
         window.saveAccessControl = async () => {
             if (!currentUser) return showToast("Silakan login sebagai Admin terlebih dahulu", "error");
+
+            if (storedAdminPinHash) {
+                const { value: pinConfirm, isConfirmed } = await Swal.fire({
+                    title: 'Verifikasi PIN Admin',
+                    text: 'Masukkan PIN 4 digit untuk menghidupkan/mematikan blokir akses.',
+                    input: 'password',
+                    inputAttributes: {
+                        maxlength: 4,
+                        inputmode: 'numeric',
+                        pattern: '[0-9]{4}',
+                        autocapitalize: 'off',
+                        autocorrect: 'off',
+                        placeholder: '••••'
+                    },
+                    showCancelButton: true,
+                    confirmButtonText: 'Verifikasi',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#16a34a',
+                    background: document.documentElement.classList.contains('dark') ? '#1f2937' : '#ffffff',
+                    color: document.documentElement.classList.contains('dark') ? '#f3f4f6' : '#111827',
+                    inputValidator: (value) => {
+                        if (!/^\d{4}$/.test((value || '').trim())) {
+                            return 'PIN harus berupa tepat 4 digit angka!';
+                        }
+                    }
+                });
+                if (!isConfirmed) return;
+                const confirmHash = await hashSHA256(pinConfirm.trim());
+                if (confirmHash !== storedAdminPinHash) {
+                    return showToast("PIN Admin salah. Pengaturan blokir akses tidak diubah.", "error");
+                }
+            } else {
+                return showToast("Atur PIN Admin 4 digit terlebih dahulu di bagian Edit PIN sebelum mengubah blokir akses.", "error");
+            }
+
             const btn = document.getElementById('saveAccessControlBtn');
             const originalContent = btn.innerHTML;
             btn.innerHTML = '<div class="spinner border-t-white w-4 h-4"></div> Menyimpan...';
