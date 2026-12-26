@@ -75,6 +75,12 @@
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
+        @keyframes giftBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.06); }
+        }
+        .gift-bounce { animation: giftBounce 1.4s ease-in-out infinite; }
+
         .marquee-container {
             overflow: hidden;
             white-space: nowrap;
@@ -180,7 +186,6 @@
                 <p id="blockedCountdownText" class="font-mono text-lg font-bold text-white">--:--:--</p>
             </div>
 
-            <!-- Form Unlock PIN 4 Digit -->
             <form id="unlockPinForm" class="mb-4">
                 <label class="block text-xs text-islamic-100/90 font-medium mb-2">Masukkan PIN Admin (4 Digit)</label>
                 <div class="flex gap-2 justify-center">
@@ -384,10 +389,10 @@
                 Seluruh undangan dzikir tahun 2026 telah selesai dilaksanakan. Anda dapat mengunduh rekap jadwal lengkap dalam bentuk gambar atau memberikan ulasan kepuasan.
             </p>
             <div class="flex flex-wrap items-center justify-center gap-3">
-                <button type="button" onclick="downloadScheduleImage('png')" class="px-5 py-2.5 bg-islamic-gold hover:bg-amber-400 text-islamic-900 rounded-xl text-sm font-bold transition flex items-center gap-2 shadow-md">
+                <button type="button" onclick="promptDownloadLayout('png')" class="px-5 py-2.5 bg-islamic-gold hover:bg-amber-400 text-islamic-900 rounded-xl text-sm font-bold transition flex items-center gap-2 shadow-md">
                     <i class="fa-solid fa-image"></i> Unduh PNG
                 </button>
-                <button type="button" onclick="downloadScheduleImage('jpeg')" class="px-5 py-2.5 bg-white hover:bg-gray-100 text-islamic-900 rounded-xl text-sm font-bold transition flex items-center gap-2 shadow-md">
+                <button type="button" onclick="promptDownloadLayout('jpeg')" class="px-5 py-2.5 bg-white hover:bg-gray-100 text-islamic-900 rounded-xl text-sm font-bold transition flex items-center gap-2 shadow-md">
                     <i class="fa-solid fa-file-image"></i> Unduh JPG
                 </button>
                 <button type="button" onclick="openReviewModal(true)" class="px-5 py-2.5 bg-islamic-600 hover:bg-islamic-700 text-white rounded-xl text-sm font-semibold transition flex items-center gap-2 border border-islamic-400/40">
@@ -624,7 +629,6 @@
                     <textarea id="blockReasonInput" rows="2" placeholder="Contoh: Website sedang pemeliharaan jadwal oleh pengurus..." class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm"></textarea>
                 </div>
 
-                <!-- Edit PIN Admin 4 Digit (Wajib PIN Lama) -->
                 <div class="pt-3 border-t border-gray-100 dark:border-gray-700">
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                         <i class="fa-solid fa-key text-amber-500 mr-1"></i> Edit PIN Akses Admin (4 Digit)
@@ -650,7 +654,6 @@
                     <span>Identitas admin & metadata sensitif disamarkan otomatis menggunakan hash <strong>SHA-256</strong> sebelum disimpan ke database.</span>
                 </div>
 
-                <!-- Edit Tahun Judul Besar -->
                 <div class="pt-3 border-t border-gray-100 dark:border-gray-700">
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                         <i class="fa-solid fa-calendar-check text-islamic-600 mr-1"></i> Tahun Judul Besar (Jangka Panjang)
@@ -672,7 +675,6 @@
                     <p class="text-[11px] text-gray-400 mt-1">Berlaku real-time untuk judul utama, unduhan, dan footer seluruh pengunjung.</p>
                 </div>
 
-                <!-- Tombol Chat Developer (Khusus Admin) -->
                 <div class="pt-3 border-t border-gray-100 dark:border-gray-700">
                     <a href="https://wa.me/6285369082889?text=Assalamu'alaikum%20Muhammad%20Hafiz%2C%20saya%20admin%20Jadwal%20Dzikir%20Najmushshaghir%20ingin%20berdiskusi%20mengenai%20aplikasi." target="_blank" rel="noopener noreferrer"
                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
@@ -927,6 +929,7 @@
         let readNotifIds = JSON.parse(localStorage.getItem('readNotifIds') || '[]');
         let isInitialLoad = true;
         let accessControlState = JSON.parse(localStorage.getItem('dzikir_access_control') || '{"isBlocked":false,"mode":"manual","blockedUntil":null,"reason":""}');
+        let lastObservedBlockState = Boolean(accessControlState.isBlocked);
         let storedAdminPinHash = localStorage.getItem('dzikir_admin_pin_hash') || '';
         let blockedTimerInterval = null;
         let activeScheduleYear = localStorage.getItem('dzikir_active_year') || '2026';
@@ -969,6 +972,7 @@
         const COLLECTION_NAME = "jadwal_2026";
         const NOTIF_COLLECTION = "pemberitahuan_2026";
         const REVIEW_COLLECTION = "ulasan_2026";
+        const STICKER_GIFT_URL = "./assets/sticker-hadiah.png";
         let selectedRating = 0;
         let hasTriggeredCelebration = false;
         const RATING_LABELS = {
@@ -1271,8 +1275,20 @@
 
         onSnapshot(ACCESS_CONTROL_DOC, (docSnap) => {
             if (docSnap.exists()) {
-                accessControlState = { ...accessControlState, ...docSnap.data() };
+                const nextState = { ...accessControlState, ...docSnap.data() };
+                const prevBlocked = lastObservedBlockState;
+                const nextBlocked = Boolean(nextState.isBlocked);
+                accessControlState = nextState;
+                lastObservedBlockState = nextBlocked;
                 localStorage.setItem('dzikir_access_control', JSON.stringify(accessControlState));
+
+                if (!prevBlocked && nextBlocked) {
+                    sessionStorage.removeItem('dzikir_pin_unlocked');
+                    if (!currentUser) showToast("Akses sementara ditutup oleh Admin", "info");
+                } else if (prevBlocked && !nextBlocked) {
+                    sessionStorage.removeItem('dzikir_pin_unlocked');
+                    if (!currentUser) showToast("Akses telah dibuka kembali oleh Admin");
+                }
             }
             applyAccessControlUI();
         }, () => {});
@@ -1324,7 +1340,15 @@
                     if (diff <= 0) {
                         clearInterval(blockedTimerInterval);
                         blockedTimerInterval = null;
+                        accessControlState.isBlocked = false;
+                        lastObservedBlockState = false;
+                        localStorage.setItem('dzikir_access_control', JSON.stringify(accessControlState));
                         overlay?.classList.add('hidden');
+                        if (statusBadge) {
+                            statusBadge.textContent = 'Aktif (Terbuka untuk Tamu)';
+                            statusBadge.className = 'text-xs font-semibold text-islamic-600 dark:text-islamic-400 mt-0.5';
+                        }
+                        if (toggle) toggle.checked = false;
                         return;
                     }
                     const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
@@ -1404,10 +1428,11 @@
                 };
                 await setDoc(ACCESS_CONTROL_DOC, newState, { merge: true });
                 accessControlState = { isBlocked, mode, blockedUntil, reason };
+                lastObservedBlockState = isBlocked;
                 localStorage.setItem('dzikir_access_control', JSON.stringify(accessControlState));
                 if (isBlocked) sessionStorage.removeItem('dzikir_pin_unlocked');
                 applyAccessControlUI();
-                showToast(isBlocked ? "Akses pengunjung berhasil diblokir" : "Akses pengunjung telah diaktifkan kembali");
+                showToast(isBlocked ? "Akses pengunjung berhasil diblokir (real-time)" : "Akses pengunjung telah diaktifkan kembali (real-time)");
                 closeModal('adminAccessModal');
             } catch (err) {
                 console.error("Error saving access control:", err);
@@ -1757,68 +1782,210 @@
             if (withConfetti) launchConfetti();
             openModal('reviewModal');
         };
+
+        async function showThankYouAndGiftPopups(rating, label) {
+            const isDark = document.documentElement.classList.contains('dark');
+            launchConfetti();
+
+            await Swal.fire({
+                title: 'Jazakumullahu Khairan!',
+                html: `
+                    <div class="text-center space-y-2">
+                        <div class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                            <i class="fa-solid fa-star text-amber-500"></i> ${rating}/5 • ${label}
+                        </div>
+                        <p class="text-sm leading-relaxed">
+                            Kartu ucapan terima kasih atas bantuan & dukungan Anda untuk <strong>Balai Pengajian Najmushshaghir</strong>. Semoga menjadi amal jariyah.
+                        </p>
+                    </div>
+                `,
+                icon: 'success',
+                confirmButtonText: 'Buka Kado Hadiah',
+                confirmButtonColor: '#16a34a',
+                background: isDark ? '#1f2937' : '#ffffff',
+                color: isDark ? '#f3f4f6' : '#111827'
+            });
+
+            launchConfetti();
+            await Swal.fire({
+                title: 'Kado Kejutan Untuk Anda!',
+                html: `
+                    <div class="text-center space-y-3">
+                        <div class="w-36 h-36 mx-auto rounded-2xl bg-islamic-50 dark:bg-gray-900 border-2 border-islamic-gold/60 flex items-center justify-center p-2 gift-bounce shadow-lg">
+                            <img src="${STICKER_GIFT_URL}" alt="Stiker Hadiah"
+                                onerror="this.onerror=null;this.src='./favicon balai najmushshaghir terbaru.png';"
+                                class="w-full h-full object-contain rounded-xl">
+                        </div>
+                        <p class="text-sm font-semibold text-islamic-700 dark:text-islamic-400">Stiker Spesial Dzikir Najmushshaghir</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Simpan atau bagikan stiker dari repositori GitHub Anda.</p>
+                        <a href="${STICKER_GIFT_URL}" download="Stiker_Najmushshaghir_${activeScheduleYear}.png"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-islamic-gold hover:bg-amber-400 text-islamic-900 text-xs font-bold transition">
+                            <i class="fa-solid fa-download"></i> Unduh Stiker
+                        </a>
+                    </div>
+                `,
+                confirmButtonText: 'Selesai',
+                confirmButtonColor: '#14532d',
+                background: isDark ? '#1f2937' : '#ffffff',
+                color: isDark ? '#f3f4f6' : '#111827'
+            });
+        }
+
         window.submitReview = async () => {
             if (selectedRating < 1 || selectedRating > 5) return showToast("Silakan pilih 1 sampai 5 bintang terlebih dahulu", "error");
             const btn = document.getElementById('submitReviewBtn');
             const orig = btn.innerHTML;
             btn.innerHTML = '<div class="spinner border-t-white w-4 h-4"></div> Mengirim...'; btn.disabled = true;
+            const ratingVal = selectedRating;
+            const labelVal = RATING_LABELS[ratingVal];
             try {
                 const voterHash = await hashSHA256(`${navigator.userAgent}|${new Date().toISOString().slice(0, 10)}`);
                 await addDoc(collection(db, REVIEW_COLLECTION), {
-                    rating: selectedRating, label: RATING_LABELS[selectedRating],
+                    rating: ratingVal, label: labelVal,
                     comment: document.getElementById('reviewCommentInput')?.value.trim() || '',
                     voterHash, timestamp: serverTimestamp()
                 });
                 localStorage.setItem('dzikir_2026_reviewed', 'true');
-                showToast(`Terima kasih! Penilaian ${selectedRating}/5 (${RATING_LABELS[selectedRating]}) tersimpan.`);
                 closeModal('reviewModal');
+                await showThankYouAndGiftPopups(ratingVal, labelVal);
             } catch {
                 localStorage.setItem('dzikir_2026_reviewed', 'true');
-                showToast("Terima kasih atas penilaian Anda!", "info");
                 closeModal('reviewModal');
+                await showThankYouAndGiftPopups(ratingVal, labelVal);
             } finally { btn.innerHTML = orig; btn.disabled = false; }
         };
 
-        window.downloadScheduleImage = (format = 'png') => {
-            if (schedulesData.length === 0) return showToast("Tidak ada jadwal untuk diunduh", "error");
-            const sortedData = [...schedulesData].sort(compareSchedules);
-            const width = 1200, rowHeight = 52, headerHeight = 190, footerHeight = 90;
-            const height = headerHeight + (sortedData.length * rowHeight) + footerHeight;
+        function drawScheduleCanvasPart(sortedData, startIdx, endIdx, partIndex, totalParts, format, ratio43 = false) {
+            const items = sortedData.slice(startIdx, endIdx);
+            const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+            const ext = format === 'jpeg' ? 'jpg' : 'png';
+
+            let width = 1200;
+            let rowHeight = 52;
+            let headerHeight = 190;
+            let footerHeight = 90;
+            let height = headerHeight + (items.length * rowHeight) + footerHeight;
+
+            if (ratio43) {
+                width = 1200;
+                height = 900; // Rasio 4:3 untuk Story WA / galeri
+                headerHeight = 155;
+                footerHeight = 72;
+                const usableH = height - headerHeight - footerHeight;
+                rowHeight = Math.max(40, Math.min(62, Math.floor(usableH / Math.max(items.length, 1))));
+            }
+
             const canvas = document.createElement('canvas');
-            canvas.width = width; canvas.height = height;
+            canvas.width = width;
+            canvas.height = height;
             const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, width, height);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, width, height);
+
             const grad = ctx.createLinearGradient(0, 0, width, headerHeight);
-            grad.addColorStop(0, '#14532d'); grad.addColorStop(1, '#166534');
-            ctx.fillStyle = grad; ctx.fillRect(0, 0, width, headerHeight);
-            ctx.fillStyle = '#d4af37'; ctx.fillRect(0, headerHeight - 6, width, 6);
-            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px Georgia, serif'; ctx.textAlign = 'center';
-            ctx.fillText(`JADWAL UNDANGAN DZIKIR NAJMUSHSHAGHIR ${activeScheduleYear}`, width / 2, 78);
-            ctx.fillStyle = '#dcfce7'; ctx.font = '500 22px Inter, Arial, sans-serif';
-            ctx.fillText(`Rekap Lengkap • Total ${sortedData.length} Undangan (100% Terpenuhi)`, width / 2, 125);
-            ctx.fillStyle = '#d4af37'; ctx.font = '600 16px Inter, Arial, sans-serif';
-            ctx.fillText('Balai Pengajian Najmushshaghir', width / 2, 158);
-            let y = headerHeight + 36; ctx.textAlign = 'left';
-            sortedData.forEach((item, idx) => {
-                ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f0fdf4';
-                ctx.fillRect(40, y - 30, width - 80, rowHeight);
+            grad.addColorStop(0, '#14532d');
+            grad.addColorStop(1, '#166534');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, headerHeight);
+
+            ctx.fillStyle = '#d4af37';
+            ctx.fillRect(0, headerHeight - 6, width, 6);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = ratio43 ? 'bold 32px Georgia, serif' : 'bold 38px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`JADWAL UNDANGAN DZIKIR NAJMUSHSHAGHIR ${activeScheduleYear}`, width / 2, ratio43 ? 62 : 78);
+
+            const subtitle = totalParts > 1
+                ? `Rekap Bagian ${partIndex}/${totalParts} • Total ${sortedData.length} Undangan (100% Terpenuhi)`
+                : `Rekap Lengkap • Total ${sortedData.length} Undangan (100% Terpenuhi)`;
+            ctx.fillStyle = '#dcfce7';
+            ctx.font = '500 20px Inter, Arial, sans-serif';
+            ctx.fillText(subtitle, width / 2, ratio43 ? 102 : 125);
+
+            ctx.fillStyle = '#d4af37';
+            ctx.font = '600 15px Inter, Arial, sans-serif';
+            ctx.fillText('Balai Pengajian Najmushshaghir', width / 2, ratio43 ? 132 : 158);
+
+            let y = headerHeight + 34;
+            ctx.textAlign = 'left';
+            items.forEach((item, localIdx) => {
+                const globalIdx = startIdx + localIdx;
+                ctx.fillStyle = localIdx % 2 === 0 ? '#ffffff' : '#f0fdf4';
+                ctx.fillRect(40, y - 28, width - 80, rowHeight - 4);
+
                 const p = (item.date || '').split('-');
                 const fDate = p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : (item.date || '-');
-                ctx.fillStyle = '#15803d'; ctx.font = 'bold 20px Inter, Arial, sans-serif'; ctx.fillText(`${idx + 1}.`, 60, y + 2);
-                ctx.fillStyle = '#0f172a'; ctx.font = '600 20px Inter, Arial, sans-serif'; ctx.fillText(fDate, 110, y + 2);
-                ctx.fillStyle = '#111827'; ctx.font = 'bold 20px Inter, Arial, sans-serif'; ctx.fillText(item.place || '-', 270, y + 2);
-                ctx.fillStyle = '#475569'; ctx.font = '500 18px Inter, Arial, sans-serif'; ctx.textAlign = 'right';
+
+                ctx.fillStyle = '#15803d';
+                ctx.font = 'bold 19px Inter, Arial, sans-serif';
+                ctx.fillText(`${globalIdx + 1}.`, 60, y + 2);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '600 19px Inter, Arial, sans-serif';
+                ctx.fillText(fDate, 110, y + 2);
+
+                ctx.fillStyle = '#111827';
+                ctx.font = 'bold 19px Inter, Arial, sans-serif';
+                ctx.fillText(item.place || '-', 270, y + 2);
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '500 17px Inter, Arial, sans-serif';
+                ctx.textAlign = 'right';
                 ctx.fillText(`${item.timeDetails || ''}${item.exactTime ? ` (${item.exactTime} WIB)` : ''}  ✓`, width - 60, y + 2);
-                ctx.textAlign = 'left'; y += rowHeight;
+
+                ctx.textAlign = 'left';
+                y += rowHeight;
             });
-            ctx.fillStyle = '#64748b'; ctx.font = '500 16px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(`© ${activeScheduleYear} Grup Dzikir Najmushshaghir • Dikembangkan oleh Muhammad Hafiz`, width / 2, height - 35);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '500 15px Inter, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`© ${activeScheduleYear} Grup Dzikir Najmushshaghir • Dikembangkan oleh Muhammad Hafiz`, width / 2, height - 28);
+
+            const suffix = totalParts > 1 ? `_Part_${partIndex}_of_${totalParts}_4x3` : '';
             const link = document.createElement('a');
-            link.download = `Jadwal_Dzikir_Najmushshaghir_${activeScheduleYear}.${format === 'jpeg' ? 'jpg' : 'png'}`;
-            link.href = canvas.toDataURL(format === 'jpeg' ? 'image/jpeg' : 'image/png', 0.95);
+            link.download = `Jadwal_Dzikir_Najmushshaghir_${activeScheduleYear}${suffix}.${ext}`;
+            link.href = canvas.toDataURL(mime, 0.95);
             link.click();
-            showToast(`Berhasil mengunduh jadwal dalam format ${format.toUpperCase()}`);
+        }
+
+        window.promptDownloadLayout = async (format = 'png') => {
+            if (schedulesData.length === 0) return showToast("Tidak ada jadwal untuk diunduh", "error");
+            const ext = format === 'jpeg' ? 'JPG' : 'PNG';
+            const isDark = document.documentElement.classList.contains('dark');
+
+            const res = await Swal.fire({
+                title: `Pilih Format Unduhan ${ext}`,
+                text: 'Pilih tata letak gambar yang ingin Anda unduh:',
+                icon: 'question',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: 'Unduh 1 Gambar',
+                denyButtonText: 'Unduh 2 Gambar (4:3)',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#15803d',
+                denyButtonColor: '#d97706',
+                background: isDark ? '#1f2937' : '#ffffff',
+                color: isDark ? '#f3f4f6' : '#111827'
+            });
+
+            const sortedData = [...schedulesData].sort(compareSchedules);
+            if (res.isConfirmed) {
+                drawScheduleCanvasPart(sortedData, 0, sortedData.length, 1, 1, format, false);
+                showToast(`Berhasil mengunduh 1 gambar (${ext})`);
+            } else if (res.isDenied) {
+                const mid = Math.ceil(sortedData.length / 2);
+                drawScheduleCanvasPart(sortedData, 0, mid, 1, 2, format, true);
+                setTimeout(() => {
+                    drawScheduleCanvasPart(sortedData, mid, sortedData.length, 2, 2, format, true);
+                }, 350);
+                showToast(`Berhasil mengunduh 2 gambar rasio 4:3 (${ext})`);
+            }
         };
+
+        window.downloadScheduleImage = (format = 'png') => window.promptDownloadLayout(format);
 
         DOM.scheduleForm.addEventListener('submit', async (e) => {
             e.preventDefault();
