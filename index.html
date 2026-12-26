@@ -62,8 +62,8 @@
         .dark ::-webkit-scrollbar-thumb { background: #475569; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         
-        .fade-in { animation: fadeIn 0.3s ease-in-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         
         .spinner {
             border: 3px solid rgba(255,255,255,0.3);
@@ -100,7 +100,7 @@
 <body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300 font-sans antialiased min-h-screen flex flex-col">
 
     <!-- App Loader -->
-    <div id="appLoader" class="fixed inset-0 bg-islamic-900 z-[100] flex flex-col items-center justify-center transition-opacity duration-300">
+    <div id="appLoader" class="fixed inset-0 bg-islamic-900 z-[100] flex flex-col items-center justify-center transition-opacity duration-200">
         <div class="text-center flex flex-col items-center px-4">
             <img src="./favicon balai najmushshaghir terbaru.png" onerror="this.src='https://placehold.co/96x96/14532d/d4af37?text=BN'" alt="Logo Balai Najmushshaghir" class="w-24 h-24 mb-4 rounded-full border-2 border-islamic-gold shadow-xl animate-pulse object-cover">
             <h1 class="font-serif text-2xl font-bold text-white tracking-wide mb-1">Najmushshaghir</h1>
@@ -165,23 +165,42 @@
         </div>
     </nav>
 
-    <!-- Maintenance / Access Blocked Overlay -->
+    <!-- Maintenance / Access Blocked Overlay (PIN 4 Digit + Login Admin) -->
     <div id="accessBlockedOverlay" class="hidden fixed inset-0 bg-islamic-900/95 backdrop-blur-md z-[90] flex flex-col items-center justify-center p-6 text-center text-white">
-        <div class="bg-white/10 border border-white/20 rounded-3xl p-8 max-w-md w-full shadow-2xl">
+        <div class="bg-white/10 border border-white/20 rounded-3xl p-7 sm:p-8 max-w-md w-full shadow-2xl">
             <div class="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl border border-amber-400/30">
                 <i class="fa-solid fa-shield-halved"></i>
             </div>
             <h2 class="font-serif text-2xl font-bold mb-2">Akses Ditutup Sementara</h2>
             <p id="blockedReasonText" class="text-sm text-islamic-100 mb-4 leading-relaxed">
-                Sistem sedang dalam pemeliharaan atau dinonaktifkan sementara oleh Admin. Silakan kembali beberapa saat lagi.
+                Sistem sedang dalam pemeliharaan atau dinonaktifkan sementara oleh Admin. Silakan masukkan PIN Admin 4 digit untuk membuka akses.
             </p>
             <div id="blockedCountdownWrap" class="hidden bg-black/30 rounded-xl px-4 py-2.5 mb-5 border border-white/10">
                 <p class="text-[11px] uppercase tracking-wider text-islamic-gold font-semibold mb-0.5">Estimasi Dibuka Kembali</p>
                 <p id="blockedCountdownText" class="font-mono text-lg font-bold text-white">--:--:--</p>
             </div>
-            <button onclick="openModal('loginModal')" class="w-full py-2.5 bg-islamic-600 hover:bg-islamic-700 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 border border-islamic-500/40">
-                <i class="fa-solid fa-user-shield"></i> Login Admin
-            </button>
+
+            <!-- Form Unlock PIN 4 Digit -->
+            <form id="unlockPinForm" class="mb-4">
+                <label class="block text-xs text-islamic-100/90 font-medium mb-2">Masukkan PIN Admin (4 Digit)</label>
+                <div class="flex gap-2 justify-center">
+                    <input type="password" id="unlockPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required
+                        class="w-36 text-center tracking-[0.5em] font-mono text-xl font-bold px-3 py-2.5 rounded-xl bg-black/30 border border-white/25 text-white placeholder-white/40 focus:ring-2 focus:ring-islamic-gold outline-none">
+                    <button type="submit" id="unlockPinBtn" class="px-4 py-2.5 bg-islamic-gold hover:bg-amber-400 text-islamic-900 rounded-xl text-sm font-bold transition flex items-center gap-1.5 shadow-md">
+                        <i class="fa-solid fa-unlock-keyhole"></i> Buka
+                    </button>
+                </div>
+            </form>
+
+            <div class="flex flex-col gap-2 pt-3 border-t border-white/15">
+                <button onclick="openModal('loginModal')" class="w-full py-2.5 bg-islamic-600 hover:bg-islamic-700 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 border border-islamic-500/40">
+                    <i class="fa-solid fa-user-shield"></i> Login Admin
+                </button>
+                <a href="https://wa.me/6285369082889?text=Assalamu'alaikum%20Developer%2C%20saya%20memerlukan%20bantuan%20terkait%20akses%20Jadwal%20Dzikir%20Najmushshaghir." target="_blank" rel="noopener noreferrer"
+                    class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> Chat Developer
+                </a>
+            </div>
         </div>
     </div>
 
@@ -358,7 +377,7 @@
             <ul id="scheduleList" class="divide-y divide-gray-100 dark:divide-gray-700 hidden"></ul>
         </div>
 
-        <!-- Download Full Schedule (PNG/JPG) - Muncul untuk Semua Pengguna saat 100% Jadwal Terpenuhi -->
+        <!-- Download Full Schedule (PNG/JPG) -->
         <div id="completedDownloadSection" class="hidden mt-6 bg-gradient-to-r from-islamic-900 via-islamic-800 to-islamic-900 rounded-2xl p-6 shadow-lg border border-islamic-700/60 text-white text-center fade-in">
             <div class="w-12 h-12 bg-islamic-gold/20 text-islamic-gold rounded-full flex items-center justify-center mx-auto mb-3 text-xl border border-islamic-gold/40">
                 <i class="fa-solid fa-trophy"></i>
@@ -383,11 +402,18 @@
 
     <!-- Footer -->
     <footer class="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 mt-auto transition-colors">
-        <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+        <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
             <p id="footerCopyright">&copy; 2026 Grup Dzikir Najmushshaghir.</p>
-            <p class="flex items-center gap-2">
-                Dikembangkan dengan <i class="fa-solid fa-heart text-red-500"></i> oleh <span class="font-medium text-islamic-700 dark:text-islamic-400">Muhammad Hafiz</span>
-            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <p class="flex items-center gap-1.5">
+                    Dikembangkan dengan <i class="fa-solid fa-heart text-red-500"></i> oleh <span class="font-medium text-islamic-700 dark:text-islamic-400">Muhammad Hafiz</span>
+                </p>
+                <a href="https://wa.me/6285369082889?text=Assalamu'alaikum%20Muhammad%20Hafiz%2C%20saya%20ingin%20bertanya%20mengenai%20aplikasi%20Jadwal%20Dzikir%20Najmushshaghir." target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition transform hover:scale-105">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>Chat Developer</span>
+                </a>
+            </div>
         </div>
     </footer>
 
@@ -573,7 +599,7 @@
                 </div>
                 <div>
                     <h3 class="text-lg font-bold text-gray-900 dark:text-white">Menu Navigasi Admin</h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Kontrol akses pengunjung, tahun & keamanan SHA-256</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Kontrol akses, PIN 4 digit, tahun & keamanan SHA-256</p>
                 </div>
             </div>
 
@@ -608,11 +634,27 @@
                     <textarea id="blockReasonInput" rows="2" placeholder="Contoh: Website sedang pemeliharaan jadwal oleh pengurus..." class="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm"></textarea>
                 </div>
 
+                <!-- Edit PIN Admin 4 Digit -->
+                <div class="pt-3 border-t border-gray-100 dark:border-gray-700">
+                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                        <i class="fa-solid fa-key text-amber-500 mr-1"></i> Edit PIN Akses Admin (4 Digit)
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="password" id="adminPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="PIN 4 digit baru"
+                            class="flex-grow px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-islamic-500 outline-none text-sm font-mono tracking-[0.25em]">
+                        <button type="button" id="saveAdminPinBtn" onclick="saveAdminPin()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl transition flex items-center gap-1.5 flex-shrink-0">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan PIN
+                        </button>
+                    </div>
+                    <p id="adminPinStatusText" class="text-[11px] text-gray-400 mt-1">PIN disimpan aman dalam format hash SHA-256 di Firestore.</p>
+                </div>
+
                 <div class="p-3 rounded-xl bg-islamic-50 dark:bg-islamic-900/20 border border-islamic-200 dark:border-islamic-800/50 text-[11px] text-islamic-800 dark:text-islamic-300 flex items-start gap-2">
                     <i class="fa-solid fa-lock mt-0.5 text-islamic-600"></i>
                     <span>Identitas admin & metadata sensitif disamarkan otomatis menggunakan hash <strong>SHA-256</strong> sebelum disimpan ke database.</span>
                 </div>
 
+                <!-- Edit Tahun Judul Besar -->
                 <div class="pt-3 border-t border-gray-100 dark:border-gray-700">
                     <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                         <i class="fa-solid fa-calendar-check text-islamic-600 mr-1"></i> Tahun Judul Besar (Jangka Panjang)
@@ -644,7 +686,7 @@
         </div>
     </div>
 
-    <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[130] flex flex-col gap-2"></div>
 
     <!-- Floating Scroll to Top Button -->
     <button id="scrollToTopBtn" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Kembali ke atas" title="Kembali ke atas"
@@ -700,43 +742,30 @@
             if (appLoader) {
                 appLoader.classList.add('opacity-0', 'pointer-events-none');
                 setTimeout(() => {
-                    if (appLoader && appLoader.parentNode) {
-                        appLoader.parentNode.removeChild(appLoader);
-                    }
-                }, 300);
+                    if (appLoader && appLoader.parentNode) appLoader.parentNode.removeChild(appLoader);
+                }, 200);
             }
         };
 
         const initRealtimeClock = () => {
             const clockEl = document.getElementById('realtimeClock');
             if (!clockEl) return;
-            
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
             const updateClock = () => {
                 const now = new Date();
-                const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-                const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-                
-                const dayName = days[now.getDay()];
-                const day = now.getDate();
-                const monthName = months[now.getMonth()];
-                const year = now.getFullYear();
-                
                 const hours = String(now.getHours()).padStart(2, '0');
                 const minutes = String(now.getMinutes()).padStart(2, '0');
                 const seconds = String(now.getSeconds()).padStart(2, '0');
-                
-                clockEl.textContent = `${dayName}, ${day} ${monthName} ${year} | ${hours}:${minutes}:${seconds} WIB`;
+                clockEl.textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} | ${hours}:${minutes}:${seconds} WIB`;
             };
-            
             updateClock();
             setInterval(updateClock, 1000);
         };
 
-        setTimeout(hideAppLoader, 350);
+        setTimeout(hideAppLoader, 250);
 
-        const isStandalone = () => {
-            return (window.matchMedia('(display-mode: standalone)').matches) || (window.navigator.standalone === true);
-        };
+        const isStandalone = () => (window.matchMedia('(display-mode: standalone)').matches) || (window.navigator.standalone === true);
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -756,14 +785,6 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             initRealtimeClock();
-
-            document.addEventListener('gesturestart', (e) => e.preventDefault());
-            document.addEventListener('touchmove', (e) => {
-                if (e.touches.length > 1) {
-                    e.preventDefault();
-                }
-            }, { passive: false });
-
             const btnIos = document.getElementById('btnInstallIos');
             const btnAndroid = document.getElementById('btnInstallAndroid');
             const btnNotif = document.getElementById('btnEnableNotifications');
@@ -776,14 +797,12 @@
                     if (deferredPrompt) {
                         deferredPrompt.prompt();
                         const { outcome } = await deferredPrompt.userChoice;
-                        if (outcome === 'accepted') {
-                            btnAndroid.classList.add('hidden');
-                        }
+                        if (outcome === 'accepted') btnAndroid.classList.add('hidden');
                         deferredPrompt = null;
                     } else {
                         Swal.fire({
                             title: 'Install Aplikasi',
-                            text: 'Sistem auto-install belum siap atau browser Anda tidak mendukungnya secara otomatis. Silakan install manual via menu browser Chrome (titik tiga) -> "Tambah ke Layar Utama" / "Install aplikasi".',
+                            text: 'Silakan install manual via menu browser Chrome (titik tiga) -> "Tambah ke Layar Utama" / "Install aplikasi".',
                             icon: 'info',
                             confirmButtonColor: '#16a34a',
                             background: document.documentElement.classList.contains('dark') ? '#1f2937' : '#ffffff',
@@ -791,24 +810,18 @@
                         });
                     }
                 });
-
-                btnIos?.addEventListener('click', () => {
-                    openModal('iosModal');
-                });
+                btnIos?.addEventListener('click', () => openModal('iosModal'));
             }
 
             if ('Notification' in window && Notification.permission !== 'granted' && btnNotif) {
                 btnNotif.classList.remove('hidden');
                 btnNotif.classList.add('flex');
-
                 btnNotif.addEventListener('click', async () => {
                     const permission = await Notification.requestPermission();
                     if (permission === 'granted') {
                         btnNotif.classList.add('hidden');
                         showToast("Notifikasi pengingat berhasil diaktifkan");
-                        if (swRegistration) {
-                            setupFCM(swRegistration);
-                        }
+                        if (swRegistration) setupFCM(swRegistration);
                     } else {
                         showToast("Izin notifikasi ditolak", "error");
                     }
@@ -833,6 +846,7 @@
         const RUNNING_TEXT_DOC = doc(db, "settings_2026", "running_text");
         const ACCESS_CONTROL_DOC = doc(db, "settings_2026", "access_control");
         const YEAR_CONFIG_DOC = doc(db, "settings_2026", "year_config");
+        const ADMIN_PIN_DOC = doc(db, "settings_2026", "admin_pin");
 
         async function hashSHA256(text) {
             if (!text) return '';
@@ -870,25 +884,15 @@
             const dateA = a.date || '9999-12-31';
             const dateB = b.date || '9999-12-31';
             if (dateA !== dateB) return dateA.localeCompare(dateB);
-
             const timeDiff = getTimeMinutes(a) - getTimeMinutes(b);
             if (timeDiff !== 0) return timeDiff;
-
-            const orderA = Number(a.order) || 0;
-            const orderB = Number(b.order) || 0;
-            return orderA - orderB;
+            return (Number(a.order) || 0) - (Number(b.order) || 0);
         }
 
         let messaging = null;
-        try {
-            messaging = getMessaging(app);
-        } catch (e) {
-            console.log("FCM Messaging status:", e);
-        }
+        try { messaging = getMessaging(app); } catch (e) {}
 
-        enableIndexedDbPersistence(db).catch((err) => {
-            console.warn("Offline storage status:", err.message);
-        });
+        enableIndexedDbPersistence(db).catch(() => {});
 
         async function setupFCM(registration) {
             if (!messaging || !('Notification' in window) || Notification.permission !== 'granted') return;
@@ -917,9 +921,10 @@
         let notificationsData = [];
         let readNotifIds = JSON.parse(localStorage.getItem('readNotifIds') || '[]');
         let isInitialLoad = true;
-        let accessControlState = { isBlocked: false, mode: 'manual', blockedUntil: null, reason: '' };
+        let accessControlState = JSON.parse(localStorage.getItem('dzikir_access_control') || '{"isBlocked":false,"mode":"manual","blockedUntil":null,"reason":""}');
+        let storedAdminPinHash = localStorage.getItem('dzikir_admin_pin_hash') || '';
         let blockedTimerInterval = null;
-        let activeScheduleYear = '2026';
+        let activeScheduleYear = localStorage.getItem('dzikir_active_year') || '2026';
 
         const DOM = {
             scheduleList: document.getElementById('scheduleList'),
@@ -966,6 +971,7 @@
         function applyScheduleYearUI(yearVal) {
             const cleaned = String(yearVal || '2026').replace(/\D/g, '').slice(0, 4) || '2026';
             activeScheduleYear = cleaned;
+            localStorage.setItem('dzikir_active_year', cleaned);
 
             document.title = `Jadwal Dzikir Najmushshaghir ${cleaned}`;
             const mainTitle = document.getElementById('mainScheduleTitle');
@@ -991,6 +997,7 @@
                 }
             }
         }
+        applyScheduleYearUI(activeScheduleYear);
 
         document.getElementById('adminYearSelect')?.addEventListener('change', (e) => {
             const customEl = document.getElementById('adminYearCustomInput');
@@ -1004,7 +1011,7 @@
         });
 
         window.saveScheduleYear = async () => {
-            if (!currentUser) return showToast("Akses ditolak", "error");
+            if (!currentUser) return showToast("Silakan login sebagai Admin terlebih dahulu", "error");
             const selectEl = document.getElementById('adminYearSelect');
             const customEl = document.getElementById('adminYearCustomInput');
             const rawYear = selectEl?.value === 'custom' ? customEl?.value : selectEl?.value;
@@ -1030,22 +1037,88 @@
                 showToast(`Tahun judul berhasil diubah ke ${yearNum}`);
             } catch (err) {
                 console.error("Error saving year config:", err);
-                showToast("Gagal menyimpan pengaturan tahun", "error");
+                const msg = err.code === 'permission-denied'
+                    ? "Izin Firestore ditolak untuk koleksi settings_2026. Cek Firestore Rules."
+                    : `Gagal menyimpan tahun: ${err.message || err.code}`;
+                showToast(msg, "error");
             } finally {
                 btn.innerHTML = originalHTML;
                 btn.disabled = false;
             }
         };
 
+        window.saveAdminPin = async () => {
+            if (!currentUser) return showToast("Silakan login sebagai Admin terlebih dahulu", "error");
+            const pinInput = document.getElementById('adminPinInput');
+            const rawPin = (pinInput?.value || '').trim();
+            if (!/^\d{4}$/.test(rawPin)) {
+                return showToast("PIN harus berupa tepat 4 digit angka", "error");
+            }
+
+            const btn = document.getElementById('saveAdminPinBtn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner border-t-white w-3.5 h-3.5"></div>';
+            btn.disabled = true;
+
+            try {
+                const pinHash = await hashSHA256(rawPin);
+                const adminHash = await hashSHA256(currentUser.email || currentUser.uid);
+                await setDoc(ADMIN_PIN_DOC, {
+                    pinHash,
+                    updatedByHash: adminHash,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                storedAdminPinHash = pinHash;
+                localStorage.setItem('dzikir_admin_pin_hash', pinHash);
+                if (pinInput) pinInput.value = '';
+                const st = document.getElementById('adminPinStatusText');
+                if (st) st.textContent = 'PIN 4 digit aktif & tersimpan aman (SHA-256) di Firestore.';
+                showToast("PIN Admin 4 digit berhasil disimpan");
+            } catch (err) {
+                console.error("Error saving PIN:", err);
+                const msg = err.code === 'permission-denied'
+                    ? "Izin Firestore ditolak untuk settings_2026/admin_pin. Cek Firestore Rules."
+                    : `Gagal menyimpan PIN: ${err.message || err.code}`;
+                showToast(msg, "error");
+            } finally {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        };
+
+        document.getElementById('unlockPinForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const pinVal = (document.getElementById('unlockPinInput')?.value || '').trim();
+            if (!/^\d{4}$/.test(pinVal)) return showToast("Masukkan 4 digit angka PIN", "error");
+
+            const inputHash = await hashSHA256(pinVal);
+            if (!storedAdminPinHash) {
+                return showToast("PIN Admin belum diatur. Gunakan Login Admin.", "error");
+            }
+            if (inputHash === storedAdminPinHash) {
+                sessionStorage.setItem('dzikir_pin_unlocked', 'true');
+                document.getElementById('unlockPinInput').value = '';
+                applyAccessControlUI();
+                showToast("Akses berhasil dibuka dengan PIN Admin");
+            } else {
+                showToast("PIN salah. Silakan coba lagi.", "error");
+            }
+        });
+
         onSnapshot(YEAR_CONFIG_DOC, (docSnap) => {
             if (docSnap.exists() && docSnap.data().year) {
                 applyScheduleYearUI(docSnap.data().year);
-            } else {
-                applyScheduleYearUI('2026');
             }
-        }, (err) => {
-            console.log("Year config status:", err);
-        });
+        }, () => {});
+
+        onSnapshot(ADMIN_PIN_DOC, (docSnap) => {
+            if (docSnap.exists() && docSnap.data().pinHash) {
+                storedAdminPinHash = docSnap.data().pinHash;
+                localStorage.setItem('dzikir_admin_pin_hash', storedAdminPinHash);
+                const st = document.getElementById('adminPinStatusText');
+                if (st) st.textContent = 'PIN 4 digit sudah aktif & tersimpan aman (SHA-256) di Firestore.';
+            }
+        }, () => {});
 
         const initTheme = () => {
             const isDark = localStorage.getItem('theme') === 'dark' || 
@@ -1088,9 +1161,7 @@
 
         DOM.btnMarkAllRead.addEventListener('click', () => {
             notificationsData.forEach(n => {
-                if (!readNotifIds.includes(n.id)) {
-                    readNotifIds.push(n.id);
-                }
+                if (!readNotifIds.includes(n.id)) readNotifIds.push(n.id);
             });
             localStorage.setItem('readNotifIds', JSON.stringify(readNotifIds));
             renderNotifications();
@@ -1100,31 +1171,20 @@
         window.showToast = (message, type = 'success') => {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            const colors = {
-                success: 'bg-green-600',
-                error: 'bg-red-600',
-                info: 'bg-blue-600'
-            };
-            
-            toast.className = `${colors[type] || colors.success} text-white px-6 py-3 rounded-xl shadow-lg transform transition-all duration-300 translate-x-full flex items-center gap-3`;
-            toast.innerHTML = `
-                <i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-check-circle'}"></i>
-                <span class="font-medium text-sm">${message}</span>
-            `;
-            
+            const colors = { success: 'bg-green-600', error: 'bg-red-600', info: 'bg-blue-600' };
+            toast.className = `${colors[type] || colors.success} text-white px-5 py-3 rounded-xl shadow-lg transform transition-all duration-300 translate-x-full flex items-center gap-3`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-check-circle'}"></i><span class="font-medium text-sm">${message}</span>`;
             container.appendChild(toast);
             setTimeout(() => toast.classList.remove('translate-x-full'), 10);
             setTimeout(() => {
                 toast.classList.add('translate-x-full');
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3500);
         };
 
         window.setQuickTime = (timeStr) => {
             const input = document.getElementById('inputExactTime');
-            if (input) {
-                input.value = timeStr;
-            }
+            if (input) input.value = timeStr;
         };
 
         window.openModal = (modalId) => {
@@ -1141,8 +1201,7 @@
             if (!modal) return;
             modal.classList.add('opacity-0');
             modal.querySelector('div').classList.add('scale-95');
-            setTimeout(() => modal.classList.add('hidden'), 300);
-            
+            setTimeout(() => modal.classList.add('hidden'), 250);
             if (modalId === 'addModal') {
                 document.getElementById('modalTitle').textContent = "Tambah Jadwal Baru";
                 document.getElementById('editId').value = "";
@@ -1164,7 +1223,6 @@
                 DOM.authBtn.querySelector('i').className = "fa-solid fa-sign-out-alt";
                 DOM.authBtn.onclick = handleLogout;
                 document.body.classList.add('is-admin');
-                showToast("Selamat datang, Admin");
             } else {
                 DOM.adminActions.classList.add('hidden');
                 DOM.btnAdminNotif.classList.add('hidden');
@@ -1183,13 +1241,10 @@
         onSnapshot(ACCESS_CONTROL_DOC, (docSnap) => {
             if (docSnap.exists()) {
                 accessControlState = { ...accessControlState, ...docSnap.data() };
-            } else {
-                accessControlState = { isBlocked: false, mode: 'manual', blockedUntil: null, reason: '' };
+                localStorage.setItem('dzikir_access_control', JSON.stringify(accessControlState));
             }
             applyAccessControlUI();
-        }, (err) => {
-            console.log("Access control status:", err);
-        });
+        }, () => {});
 
         function applyAccessControlUI() {
             const overlay = document.getElementById('accessBlockedOverlay');
@@ -1209,24 +1264,25 @@
             const now = Date.now();
             const isExpired = accessControlState.blockedUntil && now >= accessControlState.blockedUntil;
             const activeBlock = Boolean(accessControlState.isBlocked) && !isExpired;
+            const pinUnlocked = sessionStorage.getItem('dzikir_pin_unlocked') === 'true';
 
             if (toggle) toggle.checked = activeBlock;
             if (reasonInput && !reasonInput.matches(':focus')) reasonInput.value = accessControlState.reason || '';
             if (durationSelect && accessControlState.mode) durationSelect.value = accessControlState.mode;
             if (statusBadge) {
-                statusBadge.textContent = activeBlock ? 'Diblokir (Hanya Admin)' : 'Aktif (Terbuka untuk Tamu)';
+                statusBadge.textContent = activeBlock ? 'Diblokir (Wajib PIN 4 Digit / Admin)' : 'Aktif (Terbuka untuk Tamu)';
                 statusBadge.className = activeBlock
                     ? 'text-xs font-semibold text-red-600 dark:text-red-400 mt-0.5'
                     : 'text-xs font-semibold text-islamic-600 dark:text-islamic-400 mt-0.5';
             }
 
-            if (currentUser || !activeBlock) {
+            if (currentUser || pinUnlocked || !activeBlock) {
                 overlay?.classList.add('hidden');
                 return;
             }
 
             if (reasonText) {
-                reasonText.textContent = accessControlState.reason || 'Sistem sedang dalam pemeliharaan atau dinonaktifkan sementara oleh Admin. Silakan kembali beberapa saat lagi.';
+                reasonText.textContent = accessControlState.reason || 'Sistem sedang dalam pemeliharaan atau dinonaktifkan sementara oleh Admin. Silakan masukkan PIN Admin 4 digit untuk membuka akses.';
             }
             overlay?.classList.remove('hidden');
 
@@ -1253,7 +1309,7 @@
         }
 
         window.saveAccessControl = async () => {
-            if (!currentUser) return showToast("Akses ditolak", "error");
+            if (!currentUser) return showToast("Silakan login sebagai Admin terlebih dahulu", "error");
             const btn = document.getElementById('saveAccessControlBtn');
             const originalContent = btn.innerHTML;
             btn.innerHTML = '<div class="spinner border-t-white w-4 h-4"></div> Menyimpan...';
@@ -1266,32 +1322,33 @@
             let blockedUntil = null;
             if (isBlocked && mode !== 'manual') {
                 const durationMap = {
-                    '15m': 15 * 60 * 1000,
-                    '30m': 30 * 60 * 1000,
-                    '1h': 60 * 60 * 1000,
-                    '3h': 3 * 60 * 60 * 1000,
-                    '6h': 6 * 60 * 60 * 1000,
-                    '12h': 12 * 60 * 60 * 1000,
-                    '24h': 24 * 60 * 60 * 1000
+                    '15m': 15 * 60 * 1000, '30m': 30 * 60 * 1000, '1h': 60 * 60 * 1000,
+                    '3h': 3 * 60 * 60 * 1000, '6h': 6 * 60 * 60 * 1000,
+                    '12h': 12 * 60 * 60 * 1000, '24h': 24 * 60 * 60 * 1000
                 };
                 blockedUntil = Date.now() + (durationMap[mode] || 0);
             }
 
             try {
                 const adminHash = await hashSHA256(currentUser.email || currentUser.uid);
-                await setDoc(ACCESS_CONTROL_DOC, {
-                    isBlocked,
-                    mode,
-                    blockedUntil,
-                    reason,
+                const newState = {
+                    isBlocked, mode, blockedUntil, reason,
                     updatedByHash: adminHash,
                     updatedAt: serverTimestamp()
-                }, { merge: true });
+                };
+                await setDoc(ACCESS_CONTROL_DOC, newState, { merge: true });
+                accessControlState = { isBlocked, mode, blockedUntil, reason };
+                localStorage.setItem('dzikir_access_control', JSON.stringify(accessControlState));
+                if (isBlocked) sessionStorage.removeItem('dzikir_pin_unlocked');
+                applyAccessControlUI();
                 showToast(isBlocked ? "Akses pengunjung berhasil diblokir" : "Akses pengunjung telah diaktifkan kembali");
                 closeModal('adminAccessModal');
             } catch (err) {
                 console.error("Error saving access control:", err);
-                showToast("Gagal menyimpan pengaturan akses", "error");
+                const msg = err.code === 'permission-denied'
+                    ? "Izin Firestore ditolak untuk settings_2026/access_control. Cek Firestore Rules."
+                    : `Gagal menyimpan pengaturan: ${err.message || err.code}`;
+                showToast(msg, "error");
             } finally {
                 btn.innerHTML = originalContent;
                 btn.disabled = false;
@@ -1300,15 +1357,10 @@
 
         onSnapshot(RUNNING_TEXT_DOC, (docSnap) => {
             if (docSnap.exists() && docSnap.data().text) {
-                const text = docSnap.data().text;
-                const runningTextDisplay = document.getElementById('runningTextDisplay');
-                if (runningTextDisplay) {
-                    runningTextDisplay.textContent = text;
-                }
+                const el = document.getElementById('runningTextDisplay');
+                if (el) el.textContent = docSnap.data().text;
             }
-        }, (err) => {
-            console.log("Running text status:", err);
-        });
+        }, () => {});
 
         window.openRunningTextModal = () => {
             const currentText = document.getElementById('runningTextDisplay')?.textContent.trim() || '';
@@ -1316,59 +1368,41 @@
             openModal('runningTextModal');
         };
 
-        const runningTextForm = document.getElementById('runningTextForm');
-        if (runningTextForm) {
-            runningTextForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                if (!currentUser) return showToast("Akses ditolak", "error");
-
-                const btn = document.getElementById('saveRunningTextBtn');
-                const originalContent = btn.innerHTML;
-                btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Memproses...';
-                btn.disabled = true;
-
-                const newText = document.getElementById('inputRunningText').value.trim();
-
-                try {
-                    const adminHash = await hashSHA256(currentUser.email || currentUser.uid);
-                    await setDoc(RUNNING_TEXT_DOC, {
-                        text: newText,
-                        updatedByHash: adminHash,
-                        updatedAt: serverTimestamp()
-                    }, { merge: true });
-                    
-                    showToast("Running text berhasil diperbarui");
-                    closeModal('runningTextModal');
-                } catch (err) {
-                    console.error("Error saving running text:", err);
-                    showToast("Gagal memperbarui running text", "error");
-                } finally {
-                    btn.innerHTML = originalContent;
-                    btn.disabled = false;
-                }
-            });
-        }
+        document.getElementById('runningTextForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return showToast("Akses ditolak", "error");
+            const btn = document.getElementById('saveRunningTextBtn');
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Memproses...';
+            btn.disabled = true;
+            try {
+                const adminHash = await hashSHA256(currentUser.email || currentUser.uid);
+                await setDoc(RUNNING_TEXT_DOC, {
+                    text: document.getElementById('inputRunningText').value.trim(),
+                    updatedByHash: adminHash,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                showToast("Running text berhasil diperbarui");
+                closeModal('runningTextModal');
+            } catch (err) {
+                showToast(`Gagal memperbarui running text: ${err.code || err.message}`, "error");
+            } finally {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }
+        });
 
         DOM.loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('submitLoginBtn');
             const originalContent = btn.innerHTML;
             btn.innerHTML = '<div class="spinner border-t-white w-5 h-5 mx-auto"></div>';
-            
             try {
-                const email = document.getElementById('loginEmail').value.trim();
-                const password = document.getElementById('loginPassword').value;
-                await signInWithEmailAndPassword(auth, email, password);
+                await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
                 closeModal('loginModal');
+                showToast("Login Admin berhasil");
             } catch (error) {
-                if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
-                    showToast("Email atau password salah. Pastikan akun sudah terdaftar di Firebase Console.", "error");
-                } else if (error.code === 'auth/too-many-requests') {
-                    showToast("Terlalu banyak percobaan login. Silakan tunggu beberapa saat.", "error");
-                } else {
-                    showToast("Login gagal. Periksa kredensial anda.", "error");
-                }
-                console.error("Auth error:", error);
+                showToast("Email atau password salah. Pastikan akun terdaftar di Firebase Console.", "error");
             } finally {
                 btn.innerHTML = originalContent;
             }
@@ -1377,6 +1411,7 @@
         const handleLogout = async () => {
             try {
                 await signOut(auth);
+                sessionStorage.removeItem('dzikir_pin_unlocked');
                 showToast("Berhasil logout");
             } catch (error) {
                 showToast("Gagal logout", "error");
@@ -1386,8 +1421,7 @@
         const formatIDDate = (dateString) => {
             if (!dateString) return '';
             const normalized = /^\d{4}-\d{2}-\d{2}$/.test(dateString) ? `${dateString}T00:00:00+07:00` : dateString;
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Jakarta' };
-            return new Date(normalized).toLocaleDateString('id-ID', options);
+            return new Date(normalized).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Jakarta' });
         };
 
         const updateDashboard = () => {
@@ -1399,20 +1433,16 @@
             DOM.statTotal.textContent = total;
             DOM.statCompleted.textContent = completed;
             DOM.statPending.textContent = pending;
-            
             DOM.progressBar.style.width = `${percentage}%`;
             DOM.progressText.textContent = `${percentage}%`;
 
             const downloadSection = document.getElementById('completedDownloadSection');
             const allCompleted = total > 0 && completed === total;
-            if (downloadSection) {
-                downloadSection.classList.toggle('hidden', !allCompleted);
-            }
+            if (downloadSection) downloadSection.classList.toggle('hidden', !allCompleted);
 
             if (allCompleted && !hasTriggeredCelebration) {
                 hasTriggeredCelebration = true;
-                const alreadyReviewed = localStorage.getItem('dzikir_2026_reviewed') === 'true';
-                if (!alreadyReviewed) {
+                if (localStorage.getItem('dzikir_2026_reviewed') !== 'true') {
                     launchConfetti();
                     setTimeout(() => {
                         if (!document.getElementById('accessBlockedOverlay')?.classList.contains('hidden')) return;
@@ -1422,39 +1452,25 @@
             } else if (!allCompleted) {
                 hasTriggeredCelebration = false;
             }
-
             renderUpcomingSchedule();
         };
 
         const renderUpcomingSchedule = () => {
             const nowWIB = new Date(Date.now() + 7 * 60 * 60 * 1000);
             const todayStr = nowWIB.toISOString().split('T')[0];
-
-            const upcomingList = schedulesData
-                .filter(item => !item.isCompleted && item.date >= todayStr)
-                .sort(compareSchedules);
+            const upcomingList = schedulesData.filter(item => !item.isCompleted && item.date >= todayStr).sort(compareSchedules);
 
             if (upcomingList.length === 0) {
-                DOM.upcomingScheduleContainer.innerHTML = `
-                    <div class="text-center py-4 text-islamic-100/90 text-sm flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-circle-info text-islamic-gold"></i>
-                        <span>Semua jadwal telah dihadiri atau belum ada jadwal mendatang yang diatur.</span>
-                    </div>
-                `;
+                DOM.upcomingScheduleContainer.innerHTML = `<div class="text-center py-4 text-islamic-100/90 text-sm flex items-center justify-center gap-2"><i class="fa-solid fa-circle-info text-islamic-gold"></i><span>Semua jadwal telah dihadiri atau belum ada jadwal mendatang yang diatur.</span></div>`;
                 return;
             }
-
             const next = upcomingList[0];
-            const dateFormatted = formatIDDate(next.date);
-
             DOM.upcomingScheduleContainer.innerHTML = `
                 <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                     <div class="space-y-1.5">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="bg-islamic-gold text-islamic-900 font-bold text-xs px-2.5 py-0.5 rounded-full uppercase tracking-wider">Terdekat</span>
-                            <span class="text-xs text-islamic-100 font-medium flex items-center gap-1">
-                                <i class="fa-regular fa-calendar"></i> ${dateFormatted}
-                            </span>
+                            <span class="text-xs text-islamic-100 font-medium flex items-center gap-1"><i class="fa-regular fa-calendar"></i> ${formatIDDate(next.date)}</span>
                         </div>
                         <h4 class="text-xl sm:text-2xl font-bold text-white">${next.place}</h4>
                         <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-islamic-100">
@@ -1462,87 +1478,57 @@
                             ${next.exactTime ? `<span class="bg-white/10 px-2 py-0.5 rounded font-semibold text-islamic-gold"><i class="fa-solid fa-clock"></i> ${next.exactTime} WIB</span>` : ''}
                         </div>
                     </div>
-                    
                     <div class="w-full md:w-auto flex items-center justify-end border-t md:border-t-0 border-islamic-700/50 pt-3 md:pt-0">
                         <button onclick="scrollToSchedule('${next.id}')" class="w-full md:w-auto bg-islamic-gold hover:bg-amber-400 text-islamic-900 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-md">
-                            <i class="fa-solid fa-location-arrow"></i>
-                            <span>Lihat Detail</span>
+                            <i class="fa-solid fa-location-arrow"></i><span>Lihat Detail</span>
                         </button>
                     </div>
-                </div>
-            `;
+                </div>`;
         };
 
         window.scrollToSchedule = (id) => {
             const el = document.getElementById(`schedule-${id}`);
             if (el) {
                 el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                el.classList.add('ring-2', 'ring-islamic-500', 'dark:ring-islamic-400');
-                setTimeout(() => {
-                    el.classList.remove('ring-2', 'ring-islamic-500', 'dark:ring-islamic-400');
-                }, 2500);
+                el.classList.add('ring-2', 'ring-islamic-500');
+                setTimeout(() => el.classList.remove('ring-2', 'ring-islamic-500'), 2200);
             }
         };
 
         const renderNotifications = () => {
             const unreadCount = notificationsData.filter(n => !readNotifIds.includes(n.id)).length;
-            
             if (unreadCount > 0) {
                 DOM.notifBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
                 DOM.notifBadge.classList.remove('hidden');
             } else {
                 DOM.notifBadge.classList.add('hidden');
             }
-
             if (notificationsData.length === 0) {
-                DOM.notifList.innerHTML = `
-                    <div class="p-8 text-center text-gray-400 dark:text-gray-500 text-sm">
-                        <i class="fa-regular fa-bell-slash text-2xl mb-2 text-gray-300 dark:text-gray-600"></i>
-                        <p>Belum ada pemberitahuan.</p>
-                    </div>
-                `;
+                DOM.notifList.innerHTML = `<div class="p-8 text-center text-gray-400 text-sm"><i class="fa-regular fa-bell-slash text-2xl mb-2"></i><p>Belum ada pemberitahuan.</p></div>`;
                 return;
             }
-
-            DOM.notifList.innerHTML = '';
+            const frag = document.createDocumentFragment();
             notificationsData.forEach((n) => {
                 const isRead = readNotifIds.includes(n.id);
                 const item = document.createElement('div');
-                item.className = `p-3.5 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition relative ${!isRead ? 'bg-islamic-50/60 dark:bg-islamic-900/20' : ''}`;
-                
-                const dateStr = n.timestamp?.toDate ? n.timestamp.toDate().toLocaleDateString('id-ID', {
-                    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
-                }) : 'Baru saja';
-
+                item.className = `p-3.5 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition ${!isRead ? 'bg-islamic-50/60 dark:bg-islamic-900/20' : ''}`;
+                const dateStr = n.timestamp?.toDate ? n.timestamp.toDate().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Baru saja';
                 const adminNotifControls = currentUser ? `
                     <div class="flex items-center gap-1.5 ml-2 flex-shrink-0">
-                        <button onclick="editNotification('${n.id}')" class="p-1 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/40 rounded transition text-xs" title="Edit">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button onclick="confirmDeleteNotification('${n.id}')" class="p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/40 rounded transition text-xs" title="Hapus">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </button>
-                    </div>
-                ` : '';
-
+                        <button onclick="editNotification('${n.id}')" class="p-1 text-blue-600 hover:bg-blue-50 rounded text-xs" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="confirmDeleteNotification('${n.id}')" class="p-1 text-red-600 hover:bg-red-50 rounded text-xs" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>` : '';
                 item.innerHTML = `
                     <div class="flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-full ${n.type === 'schedule' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300' : 'bg-islamic-100 text-islamic-700 dark:bg-islamic-900/50 dark:text-islamic-300'} flex items-center justify-center flex-shrink-0 text-sm mt-0.5">
-                            <i class="fa-solid ${n.type === 'schedule' ? 'fa-calendar-plus' : 'fa-bullhorn'}"></i>
-                        </div>
+                        <div class="w-8 h-8 rounded-full ${n.type === 'schedule' ? 'bg-amber-100 text-amber-700' : 'bg-islamic-100 text-islamic-700'} flex items-center justify-center flex-shrink-0 text-sm mt-0.5"><i class="fa-solid ${n.type === 'schedule' ? 'fa-calendar-plus' : 'fa-bullhorn'}"></i></div>
                         <div class="flex-grow min-w-0">
                             <div class="flex items-center justify-between">
                                 <h4 class="text-xs font-bold text-gray-900 dark:text-white truncate">${n.title}</h4>
-                                <div class="flex items-center gap-1">
-                                    <span class="text-[10px] text-gray-400 whitespace-nowrap">${dateStr}</span>
-                                    ${adminNotifControls}
-                                </div>
+                                <div class="flex items-center gap-1"><span class="text-[10px] text-gray-400 whitespace-nowrap">${dateStr}</span>${adminNotifControls}</div>
                             </div>
                             <p class="text-xs text-gray-600 dark:text-gray-300 mt-0.5 leading-relaxed">${n.message}</p>
                         </div>
-                    </div>
-                `;
-
+                    </div>`;
                 item.addEventListener('click', (e) => {
                     if (e.target.closest('button')) return;
                     if (!readNotifIds.includes(n.id)) {
@@ -1551,149 +1537,99 @@
                         renderNotifications();
                     }
                 });
-
-                DOM.notifList.appendChild(item);
+                frag.appendChild(item);
             });
+            DOM.notifList.innerHTML = '';
+            DOM.notifList.appendChild(frag);
         };
 
         const renderList = () => {
             const searchTerm = DOM.searchInput.value.toLowerCase();
             const monthFilter = DOM.monthFilter.value;
-            
-            let filtered = [...schedulesData]
-                .sort(compareSchedules)
-                .filter(item => {
-                    const matchSearch = (item.place || '').toLowerCase().includes(searchTerm) || 
-                                        (item.timeDetails || '').toLowerCase().includes(searchTerm);
-                    const itemMonth = (item.date || '').split('-')[1];
-                    const matchMonth = monthFilter === 'all' || itemMonth === monthFilter;
-                    return matchSearch && matchMonth;
-                });
+            const filtered = [...schedulesData].sort(compareSchedules).filter(item => {
+                const matchSearch = (item.place || '').toLowerCase().includes(searchTerm) || (item.timeDetails || '').toLowerCase().includes(searchTerm);
+                const itemMonth = (item.date || '').split('-')[1];
+                return matchSearch && (monthFilter === 'all' || itemMonth === monthFilter);
+            });
 
             DOM.scheduleList.innerHTML = '';
-
             if (filtered.length === 0) {
                 DOM.scheduleList.classList.add('hidden');
                 DOM.listEmpty.classList.remove('hidden');
                 DOM.listEmpty.style.display = 'flex';
-            } else {
-                DOM.listEmpty.classList.add('hidden');
-                DOM.listEmpty.style.display = 'none';
-                DOM.scheduleList.classList.remove('hidden');
+                return;
+            }
+            DOM.listEmpty.classList.add('hidden');
+            DOM.listEmpty.style.display = 'none';
+            DOM.scheduleList.classList.remove('hidden');
 
-                filtered.forEach((item, index) => {
-                    const li = document.createElement('li');
-                    li.id = `schedule-${item.id}`;
-                    li.className = `p-4 sm:p-5 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between ${item.isCompleted ? 'bg-islamic-50/50 dark:bg-islamic-900/10' : ''}`;
-                    
-                    const statusIcon = item.isCompleted 
-                        ? `<div class="w-10 h-10 rounded-full bg-islamic-100 dark:bg-islamic-900/50 text-islamic-600 dark:text-islamic-400 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-check"></i></div>`
-                        : `<div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-400 flex items-center justify-center flex-shrink-0"><i class="fa-regular fa-calendar"></i></div>`;
-                    
-                    const timeBadge = item.exactTime ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-semibold"><i class="fa-regular fa-clock"></i> ${item.exactTime} WIB</span>` : '';
-
-                    const adminControls = currentUser ? `
-                        <div class="flex items-center gap-2 mt-3 sm:mt-0 w-full sm:w-auto justify-end border-t border-gray-100 dark:border-gray-700 sm:border-0 pt-3 sm:pt-0">
-                            <button onclick="toggleStatus('${item.id}', ${item.isCompleted})" class="p-2 text-sm font-medium rounded-lg transition ${item.isCompleted ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/50' : 'text-islamic-600 bg-islamic-50 hover:bg-islamic-100 dark:bg-islamic-900/30 dark:hover:bg-islamic-900/50'}" title="${item.isCompleted ? 'Batal Centang' : 'Centang Kehadiran'}">
-                                <i class="fa-solid ${item.isCompleted ? 'fa-rotate-left' : 'fa-check'}"></i>
-                            </button>
-                            <button onclick="editItem('${item.id}')" class="p-2 text-blue-600 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 rounded-lg transition" title="Edit">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                            <button onclick="confirmDelete('${item.id}')" class="p-2 text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/50 rounded-lg transition" title="Hapus">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>
-                    ` : '';
-
-                    li.innerHTML = `
-                        <div class="flex items-start gap-4 flex-grow">
-                            ${statusIcon}
-                            <div>
-                                <h4 class="font-bold text-gray-900 dark:text-white text-base sm:text-lg ${item.isCompleted ? 'line-through text-gray-500 dark:text-gray-400' : ''}">
-                                    <span class="text-islamic-600 dark:text-islamic-400 mr-1">${index + 1}.</span> ${item.place}
-                                </h4>
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                    <span class="flex items-center gap-1.5"><i class="fa-regular fa-calendar-days text-gray-400"></i> ${formatIDDate(item.date)}</span>
-                                    <span class="flex items-center gap-1.5"><i class="fa-regular fa-clock text-gray-400"></i> ${item.timeDetails}</span>
-                                    ${timeBadge}
-                                </div>
+            const frag = document.createDocumentFragment();
+            filtered.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.id = `schedule-${item.id}`;
+                li.className = `p-4 sm:p-5 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between ${item.isCompleted ? 'bg-islamic-50/50 dark:bg-islamic-900/10' : ''}`;
+                const statusIcon = item.isCompleted
+                    ? `<div class="w-10 h-10 rounded-full bg-islamic-100 dark:bg-islamic-900/50 text-islamic-600 dark:text-islamic-400 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-check"></i></div>`
+                    : `<div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-400 flex items-center justify-center flex-shrink-0"><i class="fa-regular fa-calendar"></i></div>`;
+                const timeBadge = item.exactTime ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-semibold"><i class="fa-regular fa-clock"></i> ${item.exactTime} WIB</span>` : '';
+                const adminControls = currentUser ? `
+                    <div class="flex items-center gap-2 mt-3 sm:mt-0 w-full sm:w-auto justify-end border-t border-gray-100 dark:border-gray-700 sm:border-0 pt-3 sm:pt-0">
+                        <button onclick="toggleStatus('${item.id}', ${item.isCompleted})" class="p-2 text-sm font-medium rounded-lg transition ${item.isCompleted ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30' : 'text-islamic-600 bg-islamic-50 hover:bg-islamic-100 dark:bg-islamic-900/30'}" title="${item.isCompleted ? 'Batal Centang' : 'Centang Kehadiran'}"><i class="fa-solid ${item.isCompleted ? 'fa-rotate-left' : 'fa-check'}"></i></button>
+                        <button onclick="editItem('${item.id}')" class="p-2 text-blue-600 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 rounded-lg transition" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="confirmDelete('${item.id}')" class="p-2 text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-900/30 rounded-lg transition" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>` : '';
+                li.innerHTML = `
+                    <div class="flex items-start gap-4 flex-grow">
+                        ${statusIcon}
+                        <div>
+                            <h4 class="font-bold text-gray-900 dark:text-white text-base sm:text-lg ${item.isCompleted ? 'line-through text-gray-500 dark:text-gray-400' : ''}">
+                                <span class="text-islamic-600 dark:text-islamic-400 mr-1">${index + 1}.</span> ${item.place}
+                            </h4>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                <span class="flex items-center gap-1.5"><i class="fa-regular fa-calendar-days text-gray-400"></i> ${formatIDDate(item.date)}</span>
+                                <span class="flex items-center gap-1.5"><i class="fa-regular fa-clock text-gray-400"></i> ${item.timeDetails}</span>
+                                ${timeBadge}
                             </div>
                         </div>
-                        ${adminControls}
-                    `;
-                    DOM.scheduleList.appendChild(li);
-                });
-            }
+                    </div>
+                    ${adminControls}`;
+                frag.appendChild(li);
+            });
+            DOM.scheduleList.appendChild(frag);
         };
 
         const q = query(collection(db, COLLECTION_NAME), orderBy("date", "asc"));
-        
         onSnapshot(q, (snapshot) => {
             if (!isInitialLoad) {
                 snapshot.docChanges().forEach((change) => {
-                    if (change.type === 'added') {
-                        const newSchedule = change.doc.data();
-                        if ('Notification' in window && Notification.permission === 'granted') {
-                            if (swRegistration && swRegistration.active) {
-                                swRegistration.active.postMessage({
-                                    type: 'NEW_SCHEDULE_ADDED',
-                                    schedule: newSchedule
-                                });
-                            }
-                        }
+                    if (change.type === 'added' && 'Notification' in window && Notification.permission === 'granted' && swRegistration?.active) {
+                        swRegistration.active.postMessage({ type: 'NEW_SCHEDULE_ADDED', schedule: change.doc.data() });
                     }
                 });
             }
-
-            schedulesData = [];
-            snapshot.forEach((docSnap) => {
-                schedulesData.push({ id: docSnap.id, ...docSnap.data() });
-            });
-            
+            schedulesData = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
             isInitialLoad = false;
             DOM.listLoading.classList.add('hidden');
             hideAppLoader();
             updateDashboard();
             renderList();
-
-            if (swRegistration && swRegistration.active) {
-                swRegistration.active.postMessage({
-                    type: 'SCHEDULE_UPDATE',
-                    schedules: schedulesData
-                });
+            if (swRegistration?.active) {
+                swRegistration.active.postMessage({ type: 'SCHEDULE_UPDATE', schedules: schedulesData });
             }
         }, (error) => {
             hideAppLoader();
-            console.error("Error fetching data:", error);
             DOM.listLoading.classList.remove('hidden');
-            if (error.code === 'permission-denied') {
-                DOM.listLoading.innerHTML = `
-                    <div class="text-center p-6 bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-200 dark:border-red-800 max-w-lg mx-auto">
-                        <i class="fa-solid fa-lock text-red-500 text-3xl mb-3"></i>
-                        <h3 class="text-red-700 dark:text-red-400 font-bold mb-2">Akses Database Ditolak</h3>
-                        <p class="text-red-600 dark:text-red-300 text-sm mb-4">Ubah Aturan (Rules) Firestore di Firebase Console agar terbuka untuk dibaca public.</p>
-                    </div>`;
-            } else {
-                DOM.listLoading.innerHTML = `<p class="text-red-500"><i class="fa-solid fa-triangle-exclamation"></i> Gagal memuat data: ${error.message}</p>`;
-            }
+            DOM.listLoading.innerHTML = `<p class="text-red-500 text-sm"><i class="fa-solid fa-triangle-exclamation"></i> Gagal memuat data: ${error.message}</p>`;
         });
 
-        const qNotif = query(collection(db, NOTIF_COLLECTION), orderBy("timestamp", "desc"));
-        onSnapshot(qNotif, (snapshot) => {
-            notificationsData = [];
-            snapshot.forEach((docSnap) => {
-                notificationsData.push({ id: docSnap.id, ...docSnap.data() });
-            });
+        onSnapshot(query(collection(db, NOTIF_COLLECTION), orderBy("timestamp", "desc")), (snapshot) => {
+            notificationsData = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
             renderNotifications();
-        }, (error) => {
-            console.log("Pemberitahuan status:", error);
-        });
+        }, () => {});
 
         DOM.searchInput.addEventListener('input', renderList);
         DOM.monthFilter.addEventListener('change', renderList);
 
-        // Floating Scroll-to-Top Logic
         const scrollToTopBtn = document.getElementById('scrollToTopBtn');
         window.addEventListener('scroll', () => {
             if (!scrollToTopBtn) return;
@@ -1703,7 +1639,6 @@
             scrollToTopBtn.classList.toggle('translate-y-4', !show);
         }, { passive: true });
 
-        // Celebration Confetti Animation
         window.launchConfetti = () => {
             const canvas = document.getElementById('confettiCanvas');
             if (!canvas) return;
@@ -1711,46 +1646,29 @@
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
             canvas.classList.remove('hidden');
-
             const colors = ['#d4af37', '#22c55e', '#16a34a', '#ffffff', '#f59e0b', '#10b981'];
             const pieces = Array.from({ length: 120 }, () => ({
-                x: Math.random() * canvas.width,
-                y: -20 - Math.random() * canvas.height * 0.4,
-                w: 6 + Math.random() * 6,
-                h: 8 + Math.random() * 8,
+                x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.4,
+                w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
                 color: colors[Math.floor(Math.random() * colors.length)],
-                vx: -2 + Math.random() * 4,
-                vy: 2.5 + Math.random() * 4,
-                rot: Math.random() * Math.PI * 2,
-                vr: -0.15 + Math.random() * 0.3
+                vx: -2 + Math.random() * 4, vy: 2.5 + Math.random() * 4,
+                rot: Math.random() * Math.PI * 2, vr: -0.15 + Math.random() * 0.3
             }));
-
             let frames = 0;
             const animate = () => {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 pieces.forEach(p => {
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.rot += p.vr;
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.rot);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
                     ctx.restore();
                 });
-                frames++;
-                if (frames < 190) {
-                    requestAnimationFrame(animate);
-                } else {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    canvas.classList.add('hidden');
-                }
+                if (++frames < 190) requestAnimationFrame(animate);
+                else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add('hidden'); }
             };
             requestAnimationFrame(animate);
         };
 
-        // 5-Star Review Modal Logic
         const updateStarUI = (rating) => {
             document.querySelectorAll('#starRatingContainer .star-btn').forEach(btn => {
                 const val = parseInt(btn.getAttribute('data-star'), 10);
@@ -1759,285 +1677,150 @@
                 btn.classList.toggle('dark:text-gray-600', val > rating);
             });
             const labelEl = document.getElementById('ratingLabelText');
-            if (labelEl) {
-                labelEl.textContent = rating > 0 ? `${rating}/5 - ${RATING_LABELS[rating]}` : 'Pilih bintang 1 - 5';
-            }
+            if (labelEl) labelEl.textContent = rating > 0 ? `${rating}/5 - ${RATING_LABELS[rating]}` : 'Pilih bintang 1 - 5';
         };
-
         document.querySelectorAll('#starRatingContainer .star-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 selectedRating = parseInt(btn.getAttribute('data-star'), 10);
                 updateStarUI(selectedRating);
             });
         });
-
         window.openReviewModal = (withConfetti = false) => {
-            selectedRating = 0;
-            updateStarUI(0);
-            const commentEl = document.getElementById('reviewCommentInput');
-            if (commentEl) commentEl.value = '';
+            selectedRating = 0; updateStarUI(0);
+            const c = document.getElementById('reviewCommentInput'); if (c) c.value = '';
             if (withConfetti) launchConfetti();
             openModal('reviewModal');
         };
-
         window.submitReview = async () => {
-            if (selectedRating < 1 || selectedRating > 5) {
-                return showToast("Silakan pilih 1 sampai 5 bintang terlebih dahulu", "error");
-            }
+            if (selectedRating < 1 || selectedRating > 5) return showToast("Silakan pilih 1 sampai 5 bintang terlebih dahulu", "error");
             const btn = document.getElementById('submitReviewBtn');
-            const originalHTML = btn.innerHTML;
-            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4"></div> Mengirim...';
-            btn.disabled = true;
-
-            const comment = document.getElementById('reviewCommentInput')?.value.trim() || '';
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4"></div> Mengirim...'; btn.disabled = true;
             try {
                 const voterHash = await hashSHA256(`${navigator.userAgent}|${new Date().toISOString().slice(0, 10)}`);
                 await addDoc(collection(db, REVIEW_COLLECTION), {
-                    rating: selectedRating,
-                    label: RATING_LABELS[selectedRating],
-                    comment: comment,
-                    voterHash: voterHash,
-                    timestamp: serverTimestamp()
+                    rating: selectedRating, label: RATING_LABELS[selectedRating],
+                    comment: document.getElementById('reviewCommentInput')?.value.trim() || '',
+                    voterHash, timestamp: serverTimestamp()
                 });
                 localStorage.setItem('dzikir_2026_reviewed', 'true');
                 showToast(`Terima kasih! Penilaian ${selectedRating}/5 (${RATING_LABELS[selectedRating]}) tersimpan.`);
                 closeModal('reviewModal');
-            } catch (err) {
-                console.error("Error submitting review:", err);
-                showToast("Terima kasih atas penilaian Anda!", "info");
+            } catch {
                 localStorage.setItem('dzikir_2026_reviewed', 'true');
+                showToast("Terima kasih atas penilaian Anda!", "info");
                 closeModal('reviewModal');
-            } finally {
-                btn.innerHTML = originalHTML;
-                btn.disabled = false;
-            }
+            } finally { btn.innerHTML = orig; btn.disabled = false; }
         };
 
-        // Unduh Rekap Jadwal Lengkap dalam bentuk PNG / JPG
         window.downloadScheduleImage = (format = 'png') => {
             if (schedulesData.length === 0) return showToast("Tidak ada jadwal untuk diunduh", "error");
-
             const sortedData = [...schedulesData].sort(compareSchedules);
-            const width = 1200;
-            const rowHeight = 52;
-            const headerHeight = 190;
-            const footerHeight = 90;
+            const width = 1200, rowHeight = 52, headerHeight = 190, footerHeight = 90;
             const height = headerHeight + (sortedData.length * rowHeight) + footerHeight;
-
             const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
+            canvas.width = width; canvas.height = height;
             const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(0, 0, width, height);
-
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, width, height);
             const grad = ctx.createLinearGradient(0, 0, width, headerHeight);
-            grad.addColorStop(0, '#14532d');
-            grad.addColorStop(1, '#166534');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, width, headerHeight);
-
-            ctx.fillStyle = '#d4af37';
-            ctx.fillRect(0, headerHeight - 6, width, 6);
-
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 38px Georgia, serif';
-            ctx.textAlign = 'center';
+            grad.addColorStop(0, '#14532d'); grad.addColorStop(1, '#166534');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, width, headerHeight);
+            ctx.fillStyle = '#d4af37'; ctx.fillRect(0, headerHeight - 6, width, 6);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px Georgia, serif'; ctx.textAlign = 'center';
             ctx.fillText(`JADWAL UNDANGAN DZIKIR NAJMUSHSHAGHIR ${activeScheduleYear}`, width / 2, 78);
-
-            ctx.fillStyle = '#dcfce7';
-            ctx.font = '500 22px Inter, Arial, sans-serif';
+            ctx.fillStyle = '#dcfce7'; ctx.font = '500 22px Inter, Arial, sans-serif';
             ctx.fillText(`Rekap Lengkap • Total ${sortedData.length} Undangan (100% Terpenuhi)`, width / 2, 125);
-
-            ctx.fillStyle = '#d4af37';
-            ctx.font = '600 16px Inter, Arial, sans-serif';
+            ctx.fillStyle = '#d4af37'; ctx.font = '600 16px Inter, Arial, sans-serif';
             ctx.fillText('Balai Pengajian Najmushshaghir', width / 2, 158);
-
-            let y = headerHeight + 36;
-            ctx.textAlign = 'left';
+            let y = headerHeight + 36; ctx.textAlign = 'left';
             sortedData.forEach((item, idx) => {
-                if (idx % 2 === 0) {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(40, y - 30, width - 80, rowHeight);
-                } else {
-                    ctx.fillStyle = '#f0fdf4';
-                    ctx.fillRect(40, y - 30, width - 80, rowHeight);
-                }
-
-                const parts = (item.date || '').split('-');
-                const formattedDate = parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : (item.date || '-');
-                const jamStr = item.exactTime ? ` (${item.exactTime} WIB)` : '';
-
-                ctx.fillStyle = '#15803d';
-                ctx.font = 'bold 20px Inter, Arial, sans-serif';
-                ctx.fillText(`${idx + 1}.`, 60, y + 2);
-
-                ctx.fillStyle = '#0f172a';
-                ctx.font = '600 20px Inter, Arial, sans-serif';
-                ctx.fillText(formattedDate, 110, y + 2);
-
-                ctx.fillStyle = '#111827';
-                ctx.font = 'bold 20px Inter, Arial, sans-serif';
-                ctx.fillText(item.place || '-', 270, y + 2);
-
-                ctx.fillStyle = '#475569';
-                ctx.font = '500 18px Inter, Arial, sans-serif';
-                ctx.textAlign = 'right';
-                ctx.fillText(`${item.timeDetails || ''}${jamStr}  ✓`, width - 60, y + 2);
-                ctx.textAlign = 'left';
-
-                y += rowHeight;
+                ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f0fdf4';
+                ctx.fillRect(40, y - 30, width - 80, rowHeight);
+                const p = (item.date || '').split('-');
+                const fDate = p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : (item.date || '-');
+                ctx.fillStyle = '#15803d'; ctx.font = 'bold 20px Inter, Arial, sans-serif'; ctx.fillText(`${idx + 1}.`, 60, y + 2);
+                ctx.fillStyle = '#0f172a'; ctx.font = '600 20px Inter, Arial, sans-serif'; ctx.fillText(fDate, 110, y + 2);
+                ctx.fillStyle = '#111827'; ctx.font = 'bold 20px Inter, Arial, sans-serif'; ctx.fillText(item.place || '-', 270, y + 2);
+                ctx.fillStyle = '#475569'; ctx.font = '500 18px Inter, Arial, sans-serif'; ctx.textAlign = 'right';
+                ctx.fillText(`${item.timeDetails || ''}${item.exactTime ? ` (${item.exactTime} WIB)` : ''}  ✓`, width - 60, y + 2);
+                ctx.textAlign = 'left'; y += rowHeight;
             });
-
-            ctx.fillStyle = '#64748b';
-            ctx.font = '500 16px Inter, Arial, sans-serif';
-            ctx.textAlign = 'center';
+            ctx.fillStyle = '#64748b'; ctx.font = '500 16px Inter, Arial, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText(`© ${activeScheduleYear} Grup Dzikir Najmushshaghir • Dikembangkan oleh Muhammad Hafiz`, width / 2, height - 35);
-
-            const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
-            const ext = format === 'jpeg' ? 'jpg' : 'png';
             const link = document.createElement('a');
-            link.download = `Jadwal_Dzikir_Najmushshaghir_${activeScheduleYear}.${ext}`;
-            link.href = canvas.toDataURL(mime, 0.95);
+            link.download = `Jadwal_Dzikir_Najmushshaghir_${activeScheduleYear}.${format === 'jpeg' ? 'jpg' : 'png'}`;
+            link.href = canvas.toDataURL(format === 'jpeg' ? 'image/jpeg' : 'image/png', 0.95);
             link.click();
-            showToast(`Berhasil mengunduh jadwal dalam format ${ext.toUpperCase()}`);
+            showToast(`Berhasil mengunduh jadwal dalam format ${format.toUpperCase()}`);
         };
 
         DOM.scheduleForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!currentUser) return showToast("Akses ditolak", "error");
-
             const id = document.getElementById('editId').value;
             const btn = document.getElementById('saveBtn');
-            const originalContent = btn.innerHTML;
-            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Menyimpan...';
-            btn.disabled = true;
-
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Menyimpan...'; btn.disabled = true;
             const place = document.getElementById('inputPlace').value.trim();
             const timeDetails = document.getElementById('inputTime').value.trim();
             const dateVal = document.getElementById('inputDate').value;
             const exactTimeVal = document.getElementById('inputExactTime').value || '';
-            const adminHash = await hashSHA256(currentUser.email || currentUser.uid);
-            const integrityHash = await hashSHA256(`${dateVal}|${place}|${timeDetails}|${exactTimeVal}`);
-
             const data = {
-                date: dateVal,
-                place: place,
-                timeDetails: timeDetails,
-                exactTime: exactTimeVal,
+                date: dateVal, place, timeDetails, exactTime: exactTimeVal,
                 order: parseInt(document.getElementById('inputOrder').value) || 0,
                 isCompleted: document.getElementById('inputStatus').checked,
-                updatedByHash: adminHash,
-                integrityHash: integrityHash,
+                updatedByHash: await hashSHA256(currentUser.email || currentUser.uid),
+                integrityHash: await hashSHA256(`${dateVal}|${place}|${timeDetails}|${exactTimeVal}`),
                 timestamp: serverTimestamp()
             };
-
             try {
-                if (id) {
-                    await updateDoc(doc(db, COLLECTION_NAME, id), data);
-                    showToast("Jadwal berhasil diperbarui");
-                } else {
+                if (id) { await updateDoc(doc(db, COLLECTION_NAME, id), data); showToast("Jadwal berhasil diperbarui"); }
+                else {
                     await addDoc(collection(db, COLLECTION_NAME), data);
                     await addDoc(collection(db, NOTIF_COLLECTION), {
                         title: "Jadwal Baru Ditambahkan",
                         message: `Undangan dzikir di ${place} (${timeDetails}) telah ditambahkan ke jadwal.`,
-                        type: "schedule",
-                        sentFCM: false,
-                        timestamp: serverTimestamp()
+                        type: "schedule", sentFCM: false, timestamp: serverTimestamp()
                     });
                     showToast("Jadwal baru & notifikasi berhasil diterbitkan");
                 }
                 closeModal('addModal');
-            } catch (error) {
-                console.error("Error saving doc:", error);
-                showToast("Gagal menyimpan data", "error");
-            } finally {
-                btn.innerHTML = originalContent;
-                btn.disabled = false;
-            }
+            } catch (error) { showToast(`Gagal menyimpan: ${error.code || error.message}`, "error"); }
+            finally { btn.innerHTML = orig; btn.disabled = false; }
         });
 
         DOM.notifForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!currentUser) return showToast("Akses ditolak", "error");
-
             const notifId = document.getElementById('editNotifId').value;
             const btn = document.getElementById('saveNotifBtn');
-            const originalContent = btn.innerHTML;
-            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Memproses...';
-            btn.disabled = true;
-
-            const title = document.getElementById('inputNotifTitle').value.trim();
-            const message = document.getElementById('inputNotifMessage').value.trim();
-
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<div class="spinner border-t-white w-4 h-4 mr-2"></div> Memproses...'; btn.disabled = true;
             try {
-                if (notifId) {
-                    await updateDoc(doc(db, NOTIF_COLLECTION, notifId), {
-                        title: title,
-                        message: message
-                    });
-                    showToast("Pemberitahuan berhasil diperbarui");
-                } else {
-                    await addDoc(collection(db, NOTIF_COLLECTION), {
-                        title: title,
-                        message: message,
-                        type: "announcement",
-                        sentFCM: false,
-                        timestamp: serverTimestamp()
-                    });
-                    showToast("Pemberitahuan berhasil dikirimkan");
-                }
+                const payload = { title: document.getElementById('inputNotifTitle').value.trim(), message: document.getElementById('inputNotifMessage').value.trim() };
+                if (notifId) { await updateDoc(doc(db, NOTIF_COLLECTION, notifId), payload); showToast("Pemberitahuan berhasil diperbarui"); }
+                else { await addDoc(collection(db, NOTIF_COLLECTION), { ...payload, type: "announcement", sentFCM: false, timestamp: serverTimestamp() }); showToast("Pemberitahuan berhasil dikirimkan"); }
                 closeModal('notifModal');
-            } catch (err) {
-                console.error("Error saving notif:", err);
-                showToast("Gagal memproses pemberitahuan", "error");
-            } finally {
-                btn.innerHTML = originalContent;
-                btn.disabled = false;
-            }
+            } catch (err) { showToast("Gagal memproses pemberitahuan", "error"); }
+            finally { btn.innerHTML = orig; btn.disabled = false; }
         });
 
         window.editNotification = (id) => {
             const notif = notificationsData.find(n => n.id === id);
             if (!notif) return;
-
             document.getElementById('notifModalTitle').textContent = "Edit Pemberitahuan";
             document.getElementById('editNotifId').value = notif.id;
             document.getElementById('inputNotifTitle').value = notif.title || "";
             document.getElementById('inputNotifMessage').value = notif.message || "";
-            
             openModal('notifModal');
         };
-
         window.confirmDeleteNotification = (id) => {
-            Swal.fire({
-                title: 'Hapus Pemberitahuan?',
-                text: "Pemberitahuan ini akan dihapus permanen. Yakin ingin melanjutkan?",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#dc2626',
-                cancelButtonColor: '#6b7280',
-                confirmButtonText: 'Ya, Hapus!',
-                cancelButtonText: 'Batal',
-                background: document.documentElement.classList.contains('dark') ? '#1f2937' : '#ffffff',
-                color: document.documentElement.classList.contains('dark') ? '#f3f4f6' : '#111827',
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    try {
-                        await deleteDoc(doc(db, NOTIF_COLLECTION, id));
-                        showToast("Pemberitahuan berhasil dihapus");
-                    } catch (error) {
-                        showToast("Gagal menghapus pemberitahuan", "error");
-                    }
-                }
-            });
+            Swal.fire({ title: 'Hapus Pemberitahuan?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Hapus!', cancelButtonText: 'Batal' })
+                .then(async (r) => { if (r.isConfirmed) { await deleteDoc(doc(db, NOTIF_COLLECTION, id)); showToast("Pemberitahuan dihapus"); } });
         };
-
         window.editItem = (id) => {
             const item = schedulesData.find(s => s.id === id);
             if (!item) return;
-
             document.getElementById('modalTitle').textContent = "Edit Jadwal";
             document.getElementById('editId').value = item.id;
             document.getElementById('inputDate').value = item.date;
@@ -2046,161 +1829,72 @@
             document.getElementById('inputExactTime').value = item.exactTime || '';
             document.getElementById('inputOrder').value = item.order || 0;
             document.getElementById('inputStatus').checked = !!item.isCompleted;
-            
             openModal('addModal');
         };
-
-        window.toggleStatus = async (id, currentStatus) => {
+        window.toggleStatus = async (id, cur) => {
             if (!currentUser) return;
-            try {
-                await updateDoc(doc(db, COLLECTION_NAME, id), { isCompleted: !currentStatus });
-                showToast(currentStatus ? "Tanda kehadiran dihapus" : "Ditandai telah hadir");
-            } catch (error) {
-                showToast("Gagal mengubah status", "error");
-            }
+            try { await updateDoc(doc(db, COLLECTION_NAME, id), { isCompleted: !cur }); showToast(cur ? "Tanda kehadiran dihapus" : "Ditandai telah hadir"); }
+            catch { showToast("Gagal mengubah status", "error"); }
         };
-
         window.confirmDelete = (id) => {
-            Swal.fire({
-                title: 'Hapus Jadwal?',
-                text: "Data yang dihapus tidak dapat dikembalikan lagi. Yakin ingin melanjutkan?",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#dc2626',
-                cancelButtonColor: '#6b7280',
-                confirmButtonText: 'Ya, Hapus!',
-                cancelButtonText: 'Batal',
-                background: document.documentElement.classList.contains('dark') ? '#1f2937' : '#ffffff',
-                color: document.documentElement.classList.contains('dark') ? '#f3f4f6' : '#111827',
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    try {
-                        await deleteDoc(doc(db, COLLECTION_NAME, id));
-                        showToast("Jadwal berhasil dihapus");
-                    } catch (error) {
-                        showToast("Gagal menghapus data", "error");
-                    }
-                }
-            });
+            Swal.fire({ title: 'Hapus Jadwal?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Hapus!', cancelButtonText: 'Batal' })
+                .then(async (r) => { if (r.isConfirmed) { await deleteDoc(doc(db, COLLECTION_NAME, id)); showToast("Jadwal berhasil dihapus"); } });
         };
 
         window.copyToWhatsApp = async () => {
             if (!currentUser) return showToast("Akses ditolak", "error");
             if (schedulesData.length === 0) return showToast("Tidak ada jadwal untuk disalin", "error");
-
             const sortedData = [...schedulesData].sort(compareSchedules);
-
             let text = `*JADWAL MEUDIKE NAJMUSHSHAGHIR ${activeScheduleYear}*\n\n`;
             sortedData.forEach((item, idx) => {
-                const parts = item.date ? item.date.split('-') : [];
-                const formattedDate = parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : item.date;
+                const p = item.date ? item.date.split('-') : [];
+                const fDate = p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : item.date;
                 const cleanPlace = (item.place || '').replace(/\*/g, '').trim();
                 const cleanTime = (item.timeDetails || '').replace(/_/g, '').trim();
-                const exactTimePart = item.exactTime ? ` - ${item.exactTime.trim()} WIB` : '';
-                const check = item.isCompleted ? ' (Terpenuhi)' : '';
-                text += `${idx + 1}.) ${formattedDate} *${cleanPlace}* _(${cleanTime}${exactTimePart})_${check}\n`;
+                const exactPart = item.exactTime ? ` - ${item.exactTime.trim()} WIB` : '';
+                text += `${idx + 1}.) ${fDate} *${cleanPlace}* _(${cleanTime}${exactPart})_${item.isCompleted ? ' (Terpenuhi)' : ''}\n`;
             });
-
-            let copied = false;
-
-            if (navigator.clipboard && window.isSecureContext) {
-                try {
-                    await navigator.clipboard.writeText(text.trim());
-                    copied = true;
-                } catch (err) {
-                    console.warn("Navigator clipboard writeText blocked, falling back to execCommand:", err);
-                }
-            }
-
-            if (!copied) {
-                try {
-                    const textArea = document.createElement("textarea");
-                    textArea.value = text.trim();
-                    textArea.style.position = "fixed";
-                    textArea.style.left = "-999999px";
-                    textArea.style.top = "-999999px";
-                    document.body.appendChild(textArea);
-                    textArea.focus();
-                    textArea.select();
-                    copied = document.execCommand('copy');
-                    textArea.remove();
-                } catch (err) {
-                    console.error("Fallback execCommand failed:", err);
-                }
-            }
-
-            if (copied) {
-                showToast("Jadwal WhatsApp berhasil disalin ke clipboard!");
-            } else {
-                showToast("Gagal menyalin jadwal", "error");
-            }
+            try { await navigator.clipboard.writeText(text.trim()); showToast("Jadwal WhatsApp berhasil disalin!"); }
+            catch { showToast("Gagal menyalin jadwal", "error"); }
         };
 
         window.exportData = () => {
             if (schedulesData.length === 0) return showToast("Tidak ada data untuk diexport", "error");
-            
             const headers = ["Tanggal (YYYY-MM-DD)", "Nama Tempat", "Keterangan Waktu", "Jam Acara", "Status Hadir"];
-            const csvContent = [
-                headers.join(","),
-                ...schedulesData.map(item => `"${item.date}","${item.place}","${item.timeDetails}","${item.exactTime || ''}","${item.isCompleted ? 'Ya' : 'Belum'}"`)
-            ].join("\n");
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const csv = [headers.join(","), ...schedulesData.map(i => `"${i.date}","${i.place}","${i.timeDetails}","${i.exactTime || ''}","${i.isCompleted ? 'Ya' : 'Belum'}"`)].join("\n");
             const link = document.createElement("a");
-            const url = URL.createObjectURL(blob);
-            link.setAttribute("href", url);
+            link.setAttribute("href", URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })));
             link.setAttribute("download", `Jadwal_Dzikir_${activeScheduleYear}_${new Date().toISOString().split('T')[0]}.csv`);
-            link.style.visibility = 'hidden';
-            document.body.appendChild(link);
             link.click();
-            document.body.removeChild(link);
             showToast("Berhasil mengekspor data");
         };
 
         DOM.fileInput.addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
-            reader.onload = async (event) => {
-                const text = event.target.result;
-                const lines = text.split('\n');
-                let addedCount = 0;
-                
-                showToast("Memulai proses impor...", "info");
-                
+            reader.onload = async (ev) => {
+                const lines = ev.target.result.split('\n');
+                let added = 0;
                 for (let i = 1; i < lines.length; i++) {
-                    const line = lines[i].trim();
-                    if (!line) continue;
-                    
-                    const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
+                    const cols = lines[i].trim().match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
                     if (cols && cols.length >= 3) {
-                        try {
-                            const dateStr = cols[0].replace(/"/g, '').trim();
-                            const placeStr = cols[1].replace(/"/g, '').trim();
-                            const timeStr = cols[2].replace(/"/g, '').trim();
-                            const exactTimeStr = cols[3] ? cols[3].replace(/"/g, '').trim() : '';
-                            const statusStr = cols[4] ? cols[4].replace(/"/g, '').trim().toLowerCase() : 'belum';
-                            
-                            if (dateStr.length === 10 && placeStr) {
-                                await addDoc(collection(db, COLLECTION_NAME), {
-                                    date: dateStr,
-                                    place: placeStr,
-                                    timeDetails: timeStr,
-                                    exactTime: exactTimeStr,
-                                    isCompleted: statusStr === 'ya',
-                                    timestamp: serverTimestamp()
-                                });
-                                addedCount++;
-                            }
-                        } catch (err) {
-                            console.error("Error adding row", err);
+                        const dateStr = cols[0].replace(/"/g, '').trim();
+                        const placeStr = cols[1].replace(/"/g, '').trim();
+                        if (dateStr.length === 10 && placeStr) {
+                            await addDoc(collection(db, COLLECTION_NAME), {
+                                date: dateStr, place: placeStr,
+                                timeDetails: cols[2].replace(/"/g, '').trim(),
+                                exactTime: cols[3] ? cols[3].replace(/"/g, '').trim() : '',
+                                isCompleted: (cols[4] ? cols[4].replace(/"/g, '').trim().toLowerCase() : '') === 'ya',
+                                timestamp: serverTimestamp()
+                            });
+                            added++;
                         }
                     }
                 }
-                
                 DOM.fileInput.value = '';
-                showToast(`Berhasil mengimpor ${addedCount} jadwal`);
+                showToast(`Berhasil mengimpor ${added} jadwal`);
             };
             reader.readAsText(file);
         });
