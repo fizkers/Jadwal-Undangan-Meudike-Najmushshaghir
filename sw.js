@@ -28,7 +28,7 @@ try {
   });
 } catch (e) {}
 
-const CACHE_NAME = 'dzikir-najmushshaghir-v6';
+const CACHE_NAME = 'dzikir-najmushshaghir-v7';
 const STICKER_URL = 'https://raw.githubusercontent.com/fizkers/Jadwal-Undangan-Meudike-Najmushshaghir/main/assets/Gemini_Generated_Image.jpeg';
 const ASSETS_TO_CACHE = [
   './',
