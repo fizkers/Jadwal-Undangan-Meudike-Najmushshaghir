@@ -6,8 +6,8 @@
     <title>Jadwal Dzikir Najmushshaghir 2026</title>
     
     <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/png" href="./icon-najmushshaghir.png">
-    <link rel="apple-touch-icon" href="./icon-najmushshaghir.png">
+    <link rel="icon" type="image/png" href="./favicon balai najmushshaghir terbaru.png">
+    <link rel="apple-touch-icon" href="./favicon balai najmushshaghir terbaru.png">
     <meta name="theme-color" content="#065f46">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -140,7 +140,7 @@
     <!-- App Loader -->
     <div id="appLoader" class="fixed inset-0 bg-islamic-900 z-[100] flex flex-col items-center justify-center transition-opacity duration-200">
         <div class="text-center flex flex-col items-center px-4">
-            <img src="./icon-najmushshaghir.png" onerror="this.src='https://placehold.co/96x96/14532d/d4af37?text=BN'" alt="Logo Balai Najmushshaghir" class="w-24 h-24 mb-4 rounded-full border-2 border-islamic-gold shadow-xl animate-pulse object-cover">
+            <img src="./favicon balai najmushshaghir terbaru.png" onerror="this.src='https://placehold.co/96x96/14532d/d4af37?text=BN'" alt="Logo Balai Najmushshaghir" class="w-24 h-24 mb-4 rounded-full border-2 border-islamic-gold shadow-xl animate-pulse object-cover">
             <h1 class="font-serif text-2xl font-bold text-white tracking-wide mb-1">Najmushshaghir</h1>
             <p id="loaderYearSubtitle" class="text-islamic-100 text-xs tracking-wider mb-6">Jadwal Undangan Meudike 2026</p>
             <div class="flex items-center gap-1.5">
@@ -204,8 +204,8 @@
     </nav>
 
     <!-- Maintenance / Access Blocked Overlay (Hanya PIN 4 Digit & Chat Developer) -->
-    <div id="accessBlockedOverlay" class="hidden fixed inset-0 bg-islamic-900/95 backdrop-blur-md z-[90] flex flex-col items-center justify-center p-6 text-center text-white">
-        <div class="bg-white/10 border border-white/20 rounded-3xl p-7 sm:p-8 max-w-md w-full shadow-2xl">
+    <div id="accessBlockedOverlay" class="hidden fixed inset-0 w-screen h-[100dvh] bg-islamic-900 z-[999] flex flex-col items-center justify-center p-6 text-center text-white overflow-y-auto overscroll-none">
+        <div class="bg-white/10 border border-white/20 rounded-3xl p-7 sm:p-8 max-w-md w-full shadow-2xl my-auto">
             <div class="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl border border-amber-400/30">
                 <i class="fa-solid fa-shield-halved"></i>
             </div>
@@ -1439,6 +1439,10 @@
 
             if (currentUser || pinUnlocked || !activeBlock) {
                 overlay?.classList.add('hidden');
+                document.documentElement.style.overflow = '';
+                document.body.style.overflow = '';
+                document.body.style.position = '';
+                document.body.style.width = '';
                 return;
             }
 
@@ -1446,18 +1450,27 @@
                 reasonText.textContent = accessControlState.reason || 'Sistem sedang dalam pemeliharaan atau dinonaktifkan sementara oleh Admin. Silakan masukkan PIN Admin 4 digit untuk membuka akses.';
             }
             overlay?.classList.remove('hidden');
+            document.documentElement.style.overflow = 'hidden';
+            document.body.style.overflow = 'hidden';
+            document.body.style.position = 'fixed';
+            document.body.style.width = '100%';
 
-            if (accessControlState.blockedUntil && countdownWrap && countdownText) {
-                countdownWrap.classList.remove('hidden');
+            if (accessControlState.blockedUntil) {
+                countdownWrap?.classList.remove('hidden');
                 const tick = () => {
                     const diff = accessControlState.blockedUntil - Date.now();
                     if (diff <= 0) {
                         clearInterval(blockedTimerInterval);
                         blockedTimerInterval = null;
+                        countdownWrap?.classList.add('hidden');
                         accessControlState.isBlocked = false;
                         lastObservedBlockState = false;
                         localStorage.setItem('dzikir_access_control', JSON.stringify(accessControlState));
                         overlay?.classList.add('hidden');
+                        document.documentElement.style.overflow = '';
+                        document.body.style.overflow = '';
+                        document.body.style.position = '';
+                        document.body.style.width = '';
                         if (statusBadge) {
                             statusBadge.textContent = 'Aktif (Terbuka untuk Tamu)';
                             statusBadge.className = 'text-xs font-semibold text-islamic-600 dark:text-islamic-400 mt-0.5';
@@ -1468,7 +1481,7 @@
                     const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
                     const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
                     const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-                    countdownText.textContent = `${hrs}:${mins}:${secs}`;
+                    if (countdownText) countdownText.textContent = `${hrs}:${mins}:${secs}`;
                 };
                 tick();
                 blockedTimerInterval = setInterval(tick, 1000);
@@ -1969,7 +1982,7 @@
                     <div class="text-center space-y-3">
                         <div class="w-36 h-36 mx-auto rounded-2xl bg-islamic-50 dark:bg-gray-900 border-2 border-islamic-gold/60 flex items-center justify-center p-2 gift-bounce shadow-lg">
                             <img src="${STICKER_GIFT_URL}" alt="Stiker Hadiah" decoding="async" loading="eager"
-                                onerror="this.onerror=null;this.src='./icon-najmushshaghir.png';"
+                                onerror="this.onerror=null;this.src='./favicon balai najmushshaghir terbaru.png';"
                                 class="w-full h-full object-contain rounded-xl">
                         </div>
                         <p class="text-sm font-semibold text-islamic-700 dark:text-islamic-400">Stiker Spesial Dzikir Najmushshaghir</p>
@@ -1982,6 +1995,24 @@
                 `,
                 confirmButtonText: 'Selesai',
                 confirmButtonColor: '#14532d',
+                background: isDark ? '#1f2937' : '#ffffff',
+                color: isDark ? '#f3f4f6' : '#111827'
+            });
+
+            await Swal.fire({
+                title: '100% Bisa Offline!',
+                html: `
+                    <div class="text-center space-y-2.5">
+                        <div class="w-14 h-14 mx-auto rounded-full bg-islamic-100 dark:bg-islamic-900/50 text-islamic-600 dark:text-islamic-400 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-wifi"></i>
+                        </div>
+                        <p class="text-sm leading-relaxed">
+                            Aplikasi <strong>Jadwal Dzikir Najmushshaghir</strong> kini telah tersimpan di perangkat Anda dan dapat diakses <strong>100% offline dengan lancar tanpa internet</strong>.
+                        </p>
+                    </div>
+                `,
+                confirmButtonText: 'Siap, Mengerti!',
+                confirmButtonColor: '#16a34a',
                 background: isDark ? '#1f2937' : '#ffffff',
                 color: isDark ? '#f3f4f6' : '#111827'
             });
@@ -2018,22 +2049,24 @@
         window.downloadScheduleImage = (format = 'png') => window.promptDownloadLayout(format);
 
         function buildScheduleCanvas(sortedData, format, sliceIndex = 0, sliceTotal = 1) {
-            const width = 1200;
-            const headerHeight = 170;
-            const footerHeight = 80;
+            const isSideBySide = sliceTotal === 2;
+            const width = isSideBySide ? 2400 : 1200;
+            const headerHeight = 180;
+            const footerHeight = 90;
             const rowHeight = 68;
             const totalRows = sortedData.length;
 
             let startIdx = 0;
             let endIdx = totalRows;
-            if (sliceTotal === 2) {
+            if (isSideBySide) {
                 const mid = Math.ceil(totalRows / 2);
                 startIdx = sliceIndex === 0 ? 0 : mid;
                 endIdx = sliceIndex === 0 ? mid : totalRows;
             }
             const rows = sortedData.slice(startIdx, endIdx);
             const contentHeight = Math.max(240, rows.length * rowHeight + 40);
-            const height = sliceTotal === 2 ? Math.max(900, Math.round(width * 0.75)) : headerHeight + contentHeight + footerHeight;
+            // Jika 2 bagian berdampingan (2x kolom 3:4 => 2400x1600), jika 1 gambar => dinamis
+            const height = isSideBySide ? 1600 : headerHeight + contentHeight + footerHeight;
 
             const canvas = document.createElement('canvas');
             canvas.width = width;
@@ -2046,49 +2079,121 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, width, headerHeight);
 
+            ctx.fillStyle = '#d4af37';
+            ctx.fillRect(0, headerHeight - 5, width, 5);
+
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 34px Georgia, serif';
+            ctx.font = 'bold 36px Georgia, serif';
             ctx.textAlign = 'center';
-            ctx.fillText(`JADWAL UNDANGAN DZIKIR NAJMUSHSHAGHIR ${activeScheduleYear}`, width / 2, 74);
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(`JADWAL UNDANGAN DZIKIR NAJMUSHSHAGHIR ${activeScheduleYear}`, width / 2, 76);
 
             ctx.fillStyle = '#dcfce7';
-            ctx.font = '500 20px Inter, Arial, sans-serif';
-            const partLabel = sliceTotal === 2 ? ` • Bagian ${sliceIndex + 1}/2 (4:3)` : ' • Rekap Lengkap';
-            ctx.fillText(`Total ${totalRows} Undangan (100% Terpenuhi)${partLabel}`, width / 2, 122);
+            ctx.font = '500 22px Inter, Arial, sans-serif';
+            const partLabel = isSideBySide ? ' • Tata Letak 2 Bagian Sejajar (3:4 + 3:4)' : ' • Rekap Lengkap';
+            ctx.fillText(`Total ${totalRows} Undangan (100% Terpenuhi)${partLabel}`, width / 2, 128);
 
-            ctx.fillStyle = '#f8fafc';
+            ctx.fillStyle = '#f1f5f9';
             ctx.fillRect(0, headerHeight, width, height - headerHeight - footerHeight);
 
-            let y = headerHeight + 36;
-            const usableRowH = sliceTotal === 2 && rows.length > 0
-                ? Math.min(rowHeight, Math.floor((height - headerHeight - footerHeight - 24) / rows.length))
-                : rowHeight;
+            const drawColumn = (colRows, colStartIdx, colX, colW, colTitle) => {
+                const padX = 36;
+                const innerW = colW - (padX * 2);
+                const topY = headerHeight + 24;
+                const bottomY = height - footerHeight - 24;
+                const bannerH = 44;
 
-            rows.forEach((item, i) => {
-                const num = startIdx + i + 1;
-                ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f0fdf4';
-                ctx.fillRect(48, y - 24, width - 96, usableRowH - 8);
-
+                // Header kolom
                 ctx.fillStyle = '#14532d';
+                ctx.fillRect(colX + padX, topY, innerW, bannerH);
+                ctx.fillStyle = '#fef08a';
                 ctx.font = 'bold 18px Inter, Arial, sans-serif';
                 ctx.textAlign = 'left';
-                const jamStr = item.exactTime ? ` (${item.exactTime} WIB)` : '';
-                ctx.fillText(`${num}. ${item.place || ''}`, 68, y + 4);
+                ctx.textBaseline = 'middle';
+                ctx.fillText(colTitle, colX + padX + 18, topY + (bannerH / 2));
 
-                ctx.fillStyle = '#475569';
-                ctx.font = '500 16px Inter, Arial, sans-serif';
-                ctx.textAlign = 'right';
-                ctx.fillText(`${item.date || ''} • ${item.timeDetails || ''}${jamStr}`, width - 68, y + 4);
+                const listTopY = topY + bannerH + 12;
+                const listAvailH = Math.max(120, bottomY - listTopY);
+                const count = Math.max(1, colRows.length);
+                const slotH = isSideBySide ? Math.min(46, listAvailH / count) : rowHeight;
+                const gap = Math.min(5, slotH * 0.12);
+                const cardH = Math.max(24, slotH - gap);
 
-                y += usableRowH;
-            });
+                const titleFontSize = isSideBySide
+                    ? Math.max(14, Math.min(18, Math.floor(cardH * 0.56)))
+                    : 22;
+                const metaFontSize = isSideBySide
+                    ? Math.max(12, Math.min(15, Math.floor(cardH * 0.46)))
+                    : 18;
+
+                colRows.forEach((item, i) => {
+                    const num = colStartIdx + i + 1;
+                    const y = listTopY + (i * slotH);
+
+                    ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f0fdf4';
+                    ctx.fillRect(colX + padX, y, innerW, cardH);
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(colX + padX, y, innerW, cardH);
+
+                    // Aksen kiri hijau
+                    ctx.fillStyle = item.isCompleted ? '#16a34a' : '#d4af37';
+                    ctx.fillRect(colX + padX, y, 6, cardH);
+
+                    const textLeft = colX + padX + 18;
+                    const jamStr = item.exactTime ? ` • ${item.exactTime} WIB` : '';
+                    const metaText = `${item.date || ''} • ${item.timeDetails || ''}${jamStr}`;
+
+                    ctx.textBaseline = 'middle';
+                    ctx.textAlign = 'left';
+
+                    if (cardH >= 52) {
+                        ctx.fillStyle = '#0f172a';
+                        ctx.font = `bold ${titleFontSize}px Inter, Arial, sans-serif`;
+                        ctx.fillText(`${num}. ${item.place || ''}`, textLeft, y + (cardH * 0.34), innerW - 36);
+
+                        ctx.fillStyle = '#475569';
+                        ctx.font = `500 ${metaFontSize}px Inter, Arial, sans-serif`;
+                        ctx.fillText(metaText, textLeft, y + (cardH * 0.72), innerW - 36);
+                    } else {
+                        // Satu baris rapi agar tidak pernah bertumpuk saat item banyak
+                        ctx.fillStyle = '#0f172a';
+                        ctx.font = `bold ${titleFontSize}px Inter, Arial, sans-serif`;
+                        const placeLabel = `${num}. ${item.place || ''}`;
+                        const maxPlaceW = innerW * 0.56;
+                        ctx.fillText(placeLabel, textLeft, y + (cardH / 2), maxPlaceW);
+
+                        ctx.fillStyle = '#334155';
+                        ctx.font = `500 ${metaFontSize}px Inter, Arial, sans-serif`;
+                        ctx.textAlign = 'right';
+                        ctx.fillText(metaText, colX + padX + innerW - 14, y + (cardH / 2), innerW * 0.40);
+                    }
+                });
+            };
+
+            if (isSideBySide) {
+                const mid = Math.ceil(totalRows / 2);
+                const leftRows = sortedData.slice(0, mid);
+                const rightRows = sortedData.slice(mid);
+
+                drawColumn(leftRows, 0, 0, 1200, `BAGIAN 1 (No. 1 - ${leftRows.length})`);
+
+                // Garis pemisah tengah
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(1198, headerHeight, 4, height - headerHeight - footerHeight);
+
+                drawColumn(rightRows, mid, 1200, 1200, `BAGIAN 2 (No. ${mid + 1} - ${totalRows})`);
+            } else {
+                drawColumn(rows, 0, 0, width, `REKAP JADWAL (No. 1 - ${totalRows})`);
+            }
 
             ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(0, height - footerHeight, width, height - (height - footerHeight));
+            ctx.fillRect(0, height - footerHeight, width, footerHeight);
             ctx.fillStyle = '#334155';
-            ctx.font = '500 16px Inter, Arial, sans-serif';
+            ctx.font = '500 18px Inter, Arial, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(`© ${activeScheduleYear} Grup Dzikir Najmushshaghir • Dikembangkan oleh Muhammad Hafiz`, width / 2, height - 34);
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`© ${activeScheduleYear} Grup Dzikir Najmushshaghir • Dikembangkan oleh Muhammad Hafiz`, width / 2, height - (footerHeight / 2));
 
             return canvas;
         }
@@ -2106,7 +2211,7 @@
                 showCancelButton: true,
                 showDenyButton: true,
                 confirmButtonText: 'Unduh 1 Gambar',
-                denyButtonText: 'Unduh 2 Gambar (4:3)',
+                denyButtonText: 'Unduh 2 Bagian Sejajar',
                 cancelButtonText: 'Batal',
                 confirmButtonColor: '#16a34a',
                 denyButtonColor: '#0f766e',
@@ -2123,14 +2228,12 @@
                 a.click();
                 showToast(`Berhasil mengunduh 1 gambar (${ext.toUpperCase()})`);
             } else if (result.isDenied) {
-                [0, 1].forEach((partIdx) => {
-                    const canvas = buildScheduleCanvas(sortedData, format, partIdx, 2);
-                    const a = document.createElement('a');
-                    a.download = `Jadwal_Dzikir_Najmushshaghir_${activeScheduleYear}_Bagian_${partIdx + 1}_dari_2.${ext}`;
-                    a.href = canvas.toDataURL(mime, 0.95);
-                    a.click();
-                });
-                showToast(`Berhasil mengunduh 2 gambar 4:3 (${ext.toUpperCase()})`);
+                const canvas = buildScheduleCanvas(sortedData, format, 0, 2);
+                const a = document.createElement('a');
+                a.download = `Jadwal_Dzikir_Najmushshaghir_${activeScheduleYear}_2_Bagian_Sejajar.${ext}`;
+                a.href = canvas.toDataURL(mime, 0.95);
+                a.click();
+                showToast(`Berhasil mengunduh 2 bagian sejajar (${ext.toUpperCase()})`);
             }
         };
 
