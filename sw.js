@@ -27,14 +27,14 @@ try {
     self.registration.showNotification(notificationTitle, notificationOptions);
   });
 } catch (e) {}
-
-const CACHE_NAME = 'dzikir-najmushshaghir-v8';
+const CACHE_NAME = 'dzikir-najmushshaghir-v9';
 const STICKER_URL = 'https://raw.githubusercontent.com/fizkers/Jadwal-Undangan-Meudike-Najmushshaghir/main/assets/Gemini_Generated_Image.jpeg';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './icon-najmushshaghir.png',
+  './favicon balai najmushshaghir terbaru.png',
   STICKER_URL,
   'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/sweetalert2@11',
