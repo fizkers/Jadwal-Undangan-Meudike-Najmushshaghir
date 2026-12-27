@@ -18,8 +18,8 @@ try {
     const notificationTitle = payload.notification?.title || 'Jadwal Dzikir Najmushshaghir';
     const notificationOptions = {
       body: payload.notification?.body || 'Ada pembaruan jadwal dzikir.',
-      icon: './favicon balai najmushshaghir terbaru.png',
-      badge: './favicon balai najmushshaghir terbaru.png',
+      icon: './icon-najmushshaghir.png',
+      badge: './icon-najmushshaghir.png',
       vibrate: [200, 100, 200, 100, 200],
       tag: payload.data?.tag || 'fcm-notification',
       data: payload.data
@@ -34,7 +34,7 @@ const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  './favicon balai najmushshaghir terbaru.png',
+  './icon-najmushshaghir.png',
   STICKER_URL,
   'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/sweetalert2@11',
@@ -120,8 +120,8 @@ self.addEventListener('message', (event) => {
     const item = event.data.schedule || {};
     self.registration.showNotification("Jadwal Baru Ditambahkan!", {
       body: `Jadwal meudike baru di ${item.place || 'lokasi baru'} telah ditambahkan.`,
-      icon: './favicon balai najmushshaghir terbaru.png',
-      badge: './favicon balai najmushshaghir terbaru.png',
+      icon: './icon-najmushshaghir.png',
+      badge: './icon-najmushshaghir.png',
       vibrate: [200, 100, 200],
       tag: 'new-schedule-' + (item.id || Date.now())
     });
@@ -131,8 +131,8 @@ self.addEventListener('message', (event) => {
   if (event.data.type === 'TEST_NOTIFICATION') {
     self.registration.showNotification("Tes Notifikasi Dzikir", {
       body: "Notifikasi pengingat jadwal dzikir berfungsi dengan baik.",
-      icon: './favicon balai najmushshaghir terbaru.png',
-      badge: './favicon balai najmushshaghir terbaru.png',
+      icon: './icon-najmushshaghir.png',
+      badge: './icon-najmushshaghir.png',
       vibrate: [100, 50, 100]
     });
     return;
@@ -165,8 +165,8 @@ self.addEventListener('message', (event) => {
           const timerId = setTimeout(() => {
             self.registration.showNotification("Pengingat Jadwal Meudike", {
               body: `Acara di ${item.place} akan dimulai ${reminder.text} lagi (${item.exactTime} WIB).`,
-              icon: './favicon balai najmushshaghir terbaru.png',
-              badge: './favicon balai najmushshaghir terbaru.png',
+              icon: './icon-najmushshaghir.png',
+              badge: './icon-najmushshaghir.png',
               vibrate: [300, 100, 300],
               tag: `reminder-${reminder.text.replace(' ', '')}-${item.id}`
             });
